@@ -1,0 +1,73 @@
+<div class="mx-auto flex min-h-[70dvh] max-w-lg items-center">
+  <div class="card w-full p-7 text-center sm:p-10">
+    @if (working()) {
+      <div class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-50 text-brand-700">
+        <span
+          class="h-7 w-7 animate-spin rounded-full border-[3px] border-brand-200 border-t-brand-700"
+          aria-hidden="true"
+        ></span>
+      </div>
+      <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-slate-900">
+        Validando tu acceso…
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-slate-500">
+        Estamos comprobando el enlace y preparando tu sesión.
+      </p>
+    } @else {
+      <div class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-red-50 text-red-600">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="h-8 w-8"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 9v3.75m0 3h.008v.008H12v-.008ZM10.34 3.94 2.7 17.18A1.88 1.88 0 0 0 4.33 20h15.34a1.88 1.88 0 0 0 1.63-2.82L13.66 3.94a1.88 1.88 0 0 0-3.32 0Z"
+          />
+        </svg>
+      </div>
+      <h1 class="mt-6 text-2xl font-extrabold tracking-tight text-slate-900">
+        No pudimos completar el acceso
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-slate-500">{{ error() }}</p>
+
+      @if (email()) {
+        <p class="mt-3 text-xs text-slate-400">
+          Correo del enlace: <strong>{{ email() }}</strong>
+        </p>
+      }
+
+      <div class="mt-7 space-y-3">
+        <a routerLink="/login" class="btn-primary w-full justify-center">
+          Solicitar un enlace nuevo
+        </a>
+        <a routerLink="/muro" class="btn-ghost w-full justify-center"> Explorar el muro </a>
+      </div>
+
+      <div class="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Modo desarrollador</p>
+        <p class="mt-1 text-xs leading-5 text-slate-500">
+          Si ya tienes un ID token de Firebase, pégalo aquí para completar la sesión.
+        </p>
+        <textarea
+          class="input mt-3 min-h-24 resize-y font-mono text-xs"
+          [ngModel]="manualToken()"
+          (ngModelChange)="manualToken.set($event)"
+          placeholder="eyJhbGciOiJSUzI1NiIs…"
+          spellcheck="false"
+        ></textarea>
+        <button
+          type="button"
+          class="btn-secondary mt-3 w-full justify-center"
+          (click)="submitManualToken()"
+        >
+          Validar token
+        </button>
+      </div>
+    }
+  </div>
+</div>
