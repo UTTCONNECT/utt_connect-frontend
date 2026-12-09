@@ -1,0 +1,269 @@
+<div class="mx-auto max-w-6xl">
+  <a
+    routerLink="/departamentos"
+    class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-brand-700"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M10.5 18.75 3.75 12l6.75-6.75M3.75 12h16.5"
+      />
+    </svg>
+    Volver al directorio
+  </a>
+
+  @if (loading()) {
+    <div class="flex justify-center py-24">
+      <app-spinner label="Cargando departamento…" />
+    </div>
+  } @else if (error()) {
+    <div class="card mt-6 p-8 text-center">
+      <p class="text-lg font-bold text-slate-900">Departamento no disponible</p>
+      <p class="mt-2 text-sm text-slate-500">{{ error() }}</p>
+      <a routerLink="/departamentos" class="btn-primary mt-6"> Regresar al directorio </a>
+    </div>
+  } @else if (department(); as dept) {
+    <section
+      class="relative mt-6 overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 sm:p-8"
+    >
+      <div
+        class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-100/70 blur-3xl"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex flex-col gap-5 sm:flex-row">
+          @if (dept.logoUrl) {
+            <img
+              [src]="dept.logoUrl"
+              [alt]="dept.name"
+              class="h-20 w-20 rounded-3xl border border-slate-100 object-cover"
+            />
+          } @else {
+            <span
+              class="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-brand-100 text-2xl font-extrabold text-brand-800"
+            >
+              {{ initials() }}
+            </span>
+          }
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-brand">Departamento</span>
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                [class.bg-emerald-50]="dept.isActive"
+                [class.text-emerald-700]="dept.isActive"
+                [class.bg-slate-100]="!dept.isActive"
+                [class.text-slate-500]="!dept.isActive"
+              >
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  [class.bg-emerald-500]="dept.isActive"
+                  [class.bg-slate-400]="!dept.isActive"
+                ></span>
+                {{ dept.isActive ? 'Activo' : 'Inactivo' }}
+              </span>
+            </div>
+
+            <h1
+              class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl"
+            >
+              {{ dept.name }}
+            </h1>
+            <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
+              {{ dept.description || 'Este departamento todavía no tiene una descripción.' }}
+            </p>
+
+            @if (dept.contactEmail) {
+              <a
+                [href]="'mailto:' + dept.contactEmail"
+                class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                  />
+                </svg>
+                {{ dept.contactEmail }}
+              </a>
+            }
+          </div>
+        </div>
+
+        @if (canManage()) {
+          <div class="flex shrink-0 flex-wrap gap-2">
+            <a [routerLink]="['/departamentos', dept.id, 'editar']" class="btn-secondary">
+              Editar
+            </a>
+            <button
+              type="button"
+              class="btn-ghost text-red-600 hover:bg-red-50 hover:text-red-700"
+              (click)="archiveDepartment()"
+            >
+              Archivar
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (actionError()) {
+      <div class="alert-error mt-6" role="alert">{{ actionError() }}</div>
+    }
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
+      <section>
+        <div class="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">
+              Actividad
+            </p>
+            <h2 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
+              Avisos del departamento
+            </h2>
+          </div>
+          <a routerLink="/muro" class="text-xs font-bold text-brand-700 hover:underline">
+            Ver muro
+          </a>
+        </div>
+
+        @if (announcementsLoading()) {
+          <div class="flex justify-center rounded-3xl border border-slate-200 bg-white py-12">
+            <app-spinner label="Cargando avisos…" />
+          </div>
+        } @else if (recentAnnouncements().length === 0) {
+          <app-empty-state
+            title="Este departamento aún no tiene avisos"
+            message="Cuando publiquen una novedad aparecerá aquí y en el muro institucional."
+          />
+        } @else {
+          <div class="grid gap-4 sm:grid-cols-2">
+            @for (post of recentAnnouncements(); track post.id) {
+              <app-post-card [post]="post" />
+            }
+          </div>
+        }
+      </section>
+
+      <aside class="space-y-4">
+        <div class="card p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Gestores</p>
+              <p class="mt-1 text-sm font-extrabold text-slate-900">Equipo responsable</p>
+            </div>
+            @if (auth.isAuthenticated()) {
+              <button
+                type="button"
+                class="text-xs font-bold text-brand-700 hover:underline"
+                (click)="reloadManagers()"
+              >
+                Actualizar
+              </button>
+            }
+          </div>
+
+          @if (!auth.isAuthenticated()) {
+            <div class="mt-4 rounded-2xl bg-slate-50 p-4">
+              <p class="text-xs leading-5 text-slate-500">
+                Inicia sesión para consultar a los gestores de este departamento.
+              </p>
+              <a routerLink="/login" class="btn-secondary mt-3 w-full justify-center text-xs">
+                Iniciar sesión
+              </a>
+            </div>
+          } @else if (managersLoading()) {
+            <div class="mt-5 flex justify-center py-4">
+              <app-spinner label="Cargando gestores…" />
+            </div>
+          } @else if (managersError()) {
+            <div class="alert-error mt-4 text-xs">{{ managersError() }}</div>
+          } @else if (managers().length === 0) {
+            <p class="mt-4 text-xs leading-5 text-slate-500">
+              Aún no hay gestores asignados a este departamento.
+            </p>
+          } @else {
+            <ul class="mt-4 space-y-3">
+              @for (manager of managers(); track manager.id) {
+                <li class="flex items-center gap-3">
+                  <app-avatar [name]="manager.displayName || manager.email" />
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs font-bold text-slate-700">
+                      {{ manager.displayName || 'Gestor' }}
+                    </p>
+                    <p class="truncate text-[11px] text-slate-400">
+                      {{ manager.email }}
+                    </p>
+                  </div>
+                  @if (canManage()) {
+                    <button
+                      type="button"
+                      class="text-[11px] font-bold text-red-600 hover:underline"
+                      [disabled]="removingManagerId() === manager.id"
+                      (click)="removeManager(manager)"
+                    >
+                      Quitar
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          @if (canManage()) {
+            <div class="mt-5 border-t border-slate-100 pt-4">
+              <label class="label" for="manager-user-id">Asignar gestor (UUID)</label>
+              <input
+                id="manager-user-id"
+                type="text"
+                class="input text-xs"
+                placeholder="00000000-0000-0000-0000-000000000000"
+                [value]="managerUserId()"
+                (input)="managerUserId.set($any($event.target).value)"
+              />
+              <button
+                type="button"
+                class="btn-primary mt-2 w-full justify-center text-xs"
+                [disabled]="assigning()"
+                (click)="assignManager()"
+              >
+                {{ assigning() ? 'Asignando…' : 'Asignar gestor' }}
+              </button>
+              <p class="mt-2 text-[11px] leading-4 text-slate-400">
+                El usuario debe existir y no ser gestor de otro departamento.
+              </p>
+            </div>
+          }
+        </div>
+
+        <div class="rounded-3xl bg-brand-900 p-5 text-white">
+          <p class="text-sm font-bold">¿Necesitas publicar algo?</p>
+          <p class="mt-1.5 text-xs leading-5 text-brand-100/80">
+            Los gestores del departamento pueden crear avisos desde el muro.
+          </p>
+          <a routerLink="/muro/nuevo" class="btn-accent mt-4 w-full justify-center">
+            Crear aviso
+          </a>
+        </div>
+      </aside>
+    </div>
+  }
+</div>
