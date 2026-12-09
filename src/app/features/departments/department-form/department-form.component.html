@@ -1,0 +1,181 @@
+<div class="mx-auto max-w-4xl">
+  <a
+    [routerLink]="isEdit ? ['/departamentos', departmentId] : ['/departamentos']"
+    class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-brand-700"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M10.5 18.75 3.75 12l6.75-6.75M3.75 12h16.5"
+      />
+    </svg>
+    {{ isEdit ? 'Volver al departamento' : 'Volver al directorio' }}
+  </a>
+
+  <div class="mt-5">
+    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">
+      {{ isEdit ? 'Editar departamento' : 'Nuevo departamento' }}
+    </p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+      {{ isEdit ? 'Actualiza la información' : 'Registra un departamento' }}
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+      La información aparecerá en el directorio público y en el detalle del departamento.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-24">
+      <app-spinner label="Cargando departamento…" />
+    </div>
+  } @else {
+    <form
+      class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+    >
+      <div class="card p-5 sm:p-7">
+        @if (error()) {
+          <div class="alert-error mb-5" role="alert">{{ error() }}</div>
+        }
+
+        <div class="space-y-5">
+          <div>
+            <label class="label" for="department-name">Nombre</label>
+            <input
+              id="department-name"
+              type="text"
+              class="input"
+              formControlName="name"
+              maxlength="120"
+              placeholder="Ej. Dirección de Vinculación"
+              [class.border-red-300]="form.controls.name.invalid && form.controls.name.touched"
+            />
+            @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+              <p class="form-error">El nombre es obligatorio.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label" for="department-description">Descripción</label>
+            <textarea
+              id="department-description"
+              class="input min-h-32 resize-y leading-7"
+              formControlName="description"
+              maxlength="500"
+              placeholder="Describe brevemente las funciones y servicios del departamento…"
+            ></textarea>
+            <div class="mt-1 flex justify-end">
+              <span class="text-[11px] text-slate-400">
+                {{ form.controls.description.value.length }}/500
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="department-logo">URL del logo</label>
+            <input
+              id="department-logo"
+              type="url"
+              class="input"
+              formControlName="logoUrl"
+              maxlength="2048"
+              placeholder="https://ejemplo.com/logo.png"
+              [class.border-red-300]="
+                form.controls.logoUrl.invalid && form.controls.logoUrl.touched
+              "
+            />
+            @if (form.controls.logoUrl.touched && form.controls.logoUrl.hasError('pattern')) {
+              <p class="form-error">Usa una URL que empiece con http(s)://.</p>
+            }
+            <p class="mt-1.5 text-xs text-slate-400">
+              Opcional. Si no se indica, se mostrarán las iniciales.
+            </p>
+          </div>
+
+          <div>
+            <label class="label" for="department-email">Correo de contacto</label>
+            <input
+              id="department-email"
+              type="email"
+              class="input"
+              formControlName="contactEmail"
+              maxlength="320"
+              placeholder="contacto@utt.edu.mx"
+              [class.border-red-300]="
+                form.controls.contactEmail.invalid && form.controls.contactEmail.touched
+              "
+            />
+            @if (
+              form.controls.contactEmail.touched && form.controls.contactEmail.hasError('email')
+            ) {
+              <p class="form-error">Escribe un correo válido.</p>
+            }
+          </div>
+
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-4"
+          >
+            <input
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
+              formControlName="isActive"
+            />
+            <span>
+              <span class="block text-sm font-bold text-slate-800"> Departamento activo </span>
+              <span class="mt-0.5 block text-xs leading-5 text-slate-500">
+                Los departamentos inactivos no aparecen en el directorio público.
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div
+          class="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end"
+        >
+          <a
+            [routerLink]="isEdit ? ['/departamentos', departmentId] : ['/departamentos']"
+            class="btn-ghost justify-center"
+          >
+            Cancelar
+          </a>
+          <button type="submit" class="btn-primary justify-center px-6" [disabled]="submitting()">
+            {{ submitting() ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear departamento' }}
+          </button>
+        </div>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-3xl bg-brand-900 p-5 text-white">
+          <p class="text-sm font-bold">Buenas prácticas</p>
+          <ul class="mt-4 space-y-3 text-xs leading-5 text-brand-100/85">
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Usa el nombre oficial del área.
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Agrega un correo institucional de contacto.
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              El logo debe ser una URL pública y estable.
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Archiva en lugar de eliminar si el área dejó de operar.
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </form>
+  }
+</div>
