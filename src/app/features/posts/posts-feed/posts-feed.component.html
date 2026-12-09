@@ -1,188 +1,118 @@
-<section
-  class="relative overflow-hidden rounded-[2rem] bg-brand-900 px-6 py-8 text-white sm:px-9 sm:py-10"
+<app-page-heading
+  [eyebrow]="headings().eyebrow"
+  [title]="headings().title"
+  description="Información oficial, relevante y en un solo lugar."
 >
-  <div
-    class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-brand-500/25 blur-3xl"
-    aria-hidden="true"
-  ></div>
-  <div
-    class="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-amber-300/10 blur-3xl"
-    aria-hidden="true"
-  ></div>
+  <app-notification-bell />
+  @if (canPublish()) {
+    <a class="btn btn-primary desktop-only" routerLink="/muro/nuevo">
+      <lucide-icon name="plus" [size]="18" /> Nuevo aviso
+    </a>
+  }
+</app-page-heading>
 
-  <div class="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-    <div class="max-w-2xl">
-      <span
-        class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-100"
-      >
-        <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
-        Muro institucional
-      </span>
-      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-        Lo que está pasando en la UTT.
-      </h1>
-      <p class="mt-3 max-w-xl text-sm leading-6 text-brand-100/80 sm:text-base">
-        Avisos oficiales, convocatorias y novedades de todos los departamentos de la universidad.
-      </p>
+<div class="feed-controls">
+  <label class="search">
+    <lucide-icon name="search" [size]="18" />
+    <input
+      type="search"
+      placeholder="Buscar avisos o departamentos"
+      [ngModel]="search()"
+      (ngModelChange)="onSearch($event)"
+      name="search"
+    />
+  </label>
+  <label class="select-wrap">
+    <lucide-icon name="calendar-days" [size]="18" />
+    <select
+      [ngModel]="dateFilter()"
+      (ngModelChange)="onDateChange($event)"
+      name="dateFilter"
+      aria-label="Filtrar por fecha"
+    >
+      <option value="recent">Más recientes</option>
+      <option value="month">Este mes</option>
+    </select>
+  </label>
+</div>
 
-      <div class="mt-7 flex flex-wrap items-center gap-3">
-        @if (canPublish()) {
-          <a routerLink="/muro/nuevo" class="btn-accent shadow-lg shadow-black/10">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5.25v13.5M5.25 12h13.5" />
-            </svg>
-            Publicar aviso
-          </a>
-        } @else if (!auth.isAuthenticated()) {
-          <a routerLink="/login" class="btn-accent"> Inicia sesión para publicar </a>
-        }
-      </div>
-    </div>
+<div class="chips">
+  <button type="button" [class.active]="!departmentId()" (click)="selectDepartment('')">
+    Todos
+  </button>
+  @for (department of departmentsList(); track department.id) {
+    <button
+      type="button"
+      [class.active]="departmentId() === department.id"
+      (click)="selectDepartment(department.id)"
+    >
+      {{ department.name }}
+    </button>
+  }
+</div>
 
-    <div class="grid grid-cols-2 gap-3 sm:min-w-72">
-      <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-        <p class="text-2xl font-extrabold tracking-tight">{{ total() }}</p>
-        <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-brand-200">Avisos</p>
-      </div>
-      <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-        <p class="text-2xl font-extrabold tracking-tight">
-          {{ departmentsList().length }}
-        </p>
-        <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-brand-200">
-          Departamentos
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
+@if (actionError()) {
+  <p class="error banner" role="alert">
+    <lucide-icon name="circle-alert" [size]="16" /> {{ actionError() }}
+  </p>
+}
 
-<section class="mt-8">
-  <div class="card p-4 sm:p-5">
-    <form class="flex flex-col gap-3 sm:flex-row sm:items-end" (ngSubmit)="applyFilters()">
-      <div class="min-w-0 flex-1">
-        <label class="label" for="feed-search">Buscar en el muro</label>
-        <div class="relative">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="m21 21-4.5-4.5m2.25-5.25a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"
-            />
-          </svg>
-          <input
-            id="feed-search"
-            type="search"
-            class="input pl-10"
-            placeholder="Título o contenido del aviso"
-            [ngModel]="search()"
-            (ngModelChange)="search.set($event)"
-            name="search"
-          />
-        </div>
-      </div>
-
-      <div class="sm:w-60">
-        <label class="label" for="feed-department">Departamento</label>
-        <select
-          id="feed-department"
-          class="input"
-          [ngModel]="departmentId()"
-          (ngModelChange)="departmentId.set($event)"
-          name="departmentId"
-          [disabled]="loadingDepartments()"
-        >
-          <option value="">Todos los departamentos</option>
-          @for (department of departmentsList(); track department.id) {
-            <option [value]="department.id">{{ department.name }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="flex gap-2">
-        <button type="submit" class="btn-primary flex-1 justify-center sm:flex-none">
-          Filtrar
-        </button>
-        <button type="button" class="btn-ghost justify-center" (click)="clearFilters()">
-          Limpiar
-        </button>
-      </div>
-    </form>
-  </div>
-</section>
-
-<section class="mt-8">
-  <div class="mb-4 flex items-end justify-between gap-4">
+@if (error()) {
+  <div class="info-alert">
+    <lucide-icon name="circle-alert" [size]="20" />
     <div>
-      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">Comunidad</p>
-      <h2 class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">Avisos recientes</h2>
+      <h3>No pudimos cargar el muro</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Reintentar</button>
     </div>
-    @if (!loading()) {
-      <p class="text-xs font-medium text-slate-400">
-        {{ total() }} resultado{{ total() === 1 ? '' : 's' }}
-      </p>
+  </div>
+} @else if (loading()) {
+  <div class="posts">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="post-card skeleton-card" aria-hidden="true">
+        <div class="skeleton-row">
+          <span class="skeleton skeleton-avatar"></span>
+          <span class="skeleton skeleton-line"></span>
+        </div>
+        <span class="skeleton skeleton-title"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line short"></span>
+      </div>
+    }
+  </div>
+} @else if (posts().length === 0) {
+  <div class="empty">
+    <lucide-icon name="search" [size]="34" />
+    <h3>No encontramos avisos</h3>
+    <p>Prueba con otra categoría o término de búsqueda.</p>
+    @if (search() || departmentId() || dateFilter() !== 'recent') {
+      <button type="button" class="btn btn-secondary" (click)="selectDepartment(''); onSearch('')">
+        Quitar filtros
+      </button>
+    }
+  </div>
+} @else {
+  <div class="posts">
+    @for (post of posts(); track post.id) {
+      <app-post-card
+        [post]="post"
+        [canManage]="canManage()"
+        [canContact]="canContact()"
+        [contacting]="contacting() === post.id"
+        (edit)="edit($event)"
+        (remove)="archive($event)"
+        (contact)="contact($event)"
+      />
     }
   </div>
 
-  @if (error()) {
-    <div
-      class="alert-error flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <span>{{ error() }}</span>
-      <button type="button" class="btn-secondary shrink-0" (click)="retry()">Reintentar</button>
-    </div>
-  } @else if (loading()) {
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
-        <div class="card animate-pulse p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-4">
-            <span class="h-6 w-28 rounded-full bg-slate-100"></span>
-            <span class="h-3 w-16 rounded bg-slate-100"></span>
-          </div>
-          <div class="mt-5 h-5 w-11/12 rounded bg-slate-100"></div>
-          <div class="mt-2 h-5 w-8/12 rounded bg-slate-100"></div>
-          <div class="mt-4 h-3 w-full rounded bg-slate-100"></div>
-          <div class="mt-2 h-3 w-10/12 rounded bg-slate-100"></div>
-          <div class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-4">
-            <span class="h-11 w-11 rounded-2xl bg-slate-100"></span>
-            <span class="h-3 w-28 rounded bg-slate-100"></span>
-          </div>
-        </div>
-      }
-    </div>
-  } @else if (posts().length === 0) {
-    <app-empty-state
-      title="Todavía no hay avisos con estos filtros"
-      message="Prueba con otra búsqueda o sé el primero en publicar una novedad para la comunidad."
-    >
-      @if (search() || departmentId()) {
-        <button type="button" class="btn-secondary" (click)="clearFilters()">Quitar filtros</button>
-      } @else if (canPublish()) {
-        <a routerLink="/muro/nuevo" class="btn-primary">Publicar el primer aviso</a>
-      }
-    </app-empty-state>
-  } @else {
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      @for (post of posts(); track post.id) {
-        <app-post-card [post]="post" />
-      }
-    </div>
+  <div class="mt-8">
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="goToPage($event)" />
+  </div>
+}
 
-    <div class="mt-8">
-      <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="goToPage($event)" />
-    </div>
-  }
-</section>
+@if (canPublish()) {
+  <a class="fab" routerLink="/muro/nuevo" aria-label="Nuevo aviso">
+    <lucide-icon name="plus" [size]="24" />
+  </a>
+}

@@ -17,7 +17,8 @@ import {
 } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
-import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { IconsModule } from '../../../shared/ui/icons.module';
+import { PageHeadingComponent } from '../../../shared/ui/page-heading/page-heading.component';
 import { DepartmentService } from '../../departments/department.service';
 import { AnnouncementService } from '../announcement.service';
 
@@ -33,7 +34,7 @@ const URL_PATTERN = /^https?:\/\/\S+$/i;
 
 @Component({
   selector: 'app-post-form',
-  imports: [ReactiveFormsModule, RouterLink, SpinnerComponent],
+  imports: [ReactiveFormsModule, RouterLink, PageHeadingComponent, IconsModule],
   templateUrl: './post-form.component.html',
 })
 export class PostFormComponent implements OnInit {
