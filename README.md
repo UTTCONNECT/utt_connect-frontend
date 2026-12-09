@@ -1,59 +1,105 @@
-# UttConnectFrontend
+# UTT Connect — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.15.
+Aplicación web mobile-first para el **Muro institucional** y el **Directorio de
+departamentos** de la Universidad Tecnológica de Tijuana. Construida con
+**Angular 21** (standalone, signals y control flow) y **Tailwind CSS 4**.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js 20+ (probado con Node 24).
+- Backend de UTT Connect disponible en `http://localhost:3000`.
 
-```bash
-ng serve
+## Configuración
+
+El endpoint del API y la API key de Firebase viven en
+`src/environments/environment.ts`:
+
+```ts
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000',
+  firebaseApiKey: '',
+};
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+> No se versionan `.env`, credenciales ni `node_modules`. La `apiKey` de
+> Firebase puede omitirse: el callback de autenticación la toma de la URL que
+> genera el enlace mágico.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Scripts
 
 ```bash
-ng generate --help
+npm install       # instala dependencias
+npm start         # servidor de desarrollo en http://localhost:4200
+npm run build     # build de producción
+npm test          # pruebas unitarias (Vitest)
 ```
 
-## Building
+## Autenticación
 
-To build the project run:
+El acceso usa **enlace mágico**:
 
-```bash
-ng build
+1. `POST /auth/magic-link` solicita el enlace para un correo institucional.
+2. El enlace de Firebase regresa a `/auth/callback`.
+3. El callback intercambia el `oobCode` con Identity Toolkit y valida el
+   `idToken` contra `POST /auth/verify`.
+4. El JWT se guarda con `SessionStore` y se adjunta en cada petición mediante
+   `authInterceptor`.
+5. `AuthService.refresh()` consulta `GET /auth/me` para mantener roles y
+   permisos al día.
+
+También existe un campo de respaldo para pegar un `idToken` manualmente, útil
+mientras se configura Firebase.
+
+## Estructura
+
+```
+src/app/
+  core/           modelos, servicios, guardas, interceptores y utilidades
+  features/
+    auth/         login y callback del enlace mágico
+    posts/        muro: feed, tarjeta, detalle y formulario de avisos
+    departments/  directorio: lista, tarjeta, detalle y formulario
+  layout/         shell con navegación y cabecera
+  shared/         componentes y pipes reutilizables
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+En la interfaz los avisos del backend (`announcements`) se muestran como
+publicaciones del muro.
 
-## Running unit tests
+## Funcionalidad
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### Muro
 
-```bash
-ng test
-```
+- Feed paginado con búsqueda y filtro por departamento.
+- Crear y editar avisos con adjuntos por URL pública (máximo **10 MB** por
+  archivo).
+- Detalle del aviso, edición para autor/moderador y archivado.
 
-## Running end-to-end tests
+### Departamentos
 
-For end-to-end (e2e) testing, run:
+- Directorio con búsqueda, filtro de inactivos y paginación.
+- Detalle con gestores asignados y avisos recientes.
+- Alta, edición y archivado (solo con permiso `departamentos.gestionar`).
+- Asignación y remoción de gestores por UUID.
 
-```bash
-ng e2e
-```
+## PWA
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+La app incluye `public/manifest.webmanifest` y un service worker propio
+(`public/sw.js`) que cachea el shell y deja pasar sin caché las peticiones al
+API. El service worker se registra solo en producción.
 
-## Additional Resources
+## Permisos
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La UI respeta los permisos que entrega el backend:
+
+- `avisos.crear` — publicar avisos.
+- `avisos.moderar` — editar/archivar avisos de terceros.
+- `departamentos.gestionar` — CRUD de departamentos y gestores.
+
+## Notas
+
+- Las rutas se renderizan en cliente (`app.routes.server.ts`) para evitar que
+  el SSR consulte el backend durante el build.
+- Los adjuntos se envían como URL pública; el backend no expone subida de
+  archivos, por lo que no se aceptan `blob:` ni data URLs.
