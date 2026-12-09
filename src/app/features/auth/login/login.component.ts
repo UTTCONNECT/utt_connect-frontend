@@ -2,16 +2,16 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { MagicLinkResult } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
+import { safeReturnUrl, saveMagicLinkFlow } from '../../../core/utils/magic-link-flow.util';
 import { institutionalEmailValidator } from '../../../core/validators/institutional-email.validator';
-
-const MAGIC_EMAIL_KEY = 'utt-connect.magic-email';
+import { BrandComponent } from '../../../shared/ui/brand/brand.component';
+import { IconsModule } from '../../../shared/ui/icons.module';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, BrandComponent, IconsModule],
   templateUrl: './login.component.html',
 })
 export class LoginComponent implements OnInit {
@@ -26,11 +26,8 @@ export class LoginComponent implements OnInit {
   readonly loading = signal(false);
   readonly submitted = signal(false);
   readonly error = signal('');
-  readonly magicLink = signal<MagicLinkResult | null>(null);
 
-  private readonly returnUrl = this.safeReturnUrl(
-    this.route.snapshot.queryParamMap.get('returnUrl'),
-  );
+  private readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
 
   ngOnInit(): void {
     if (this.auth.isAuthenticated()) {
@@ -41,7 +38,6 @@ export class LoginComponent implements OnInit {
   submit(): void {
     this.submitted.set(true);
     this.error.set('');
-    this.magicLink.set(null);
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -56,11 +52,12 @@ export class LoginComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (result) => {
-          if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.setItem(MAGIC_EMAIL_KEY, email);
-            sessionStorage.setItem('utt-connect.return-url', this.returnUrl);
-          }
-          this.magicLink.set(result);
+          saveMagicLinkFlow({
+            email,
+            returnUrl: this.returnUrl,
+            devLink: result.devLink,
+          });
+          void this.router.navigateByUrl('/acceso/enviado');
         },
         error: (error: unknown) => {
           this.error.set(
@@ -68,13 +65,5 @@ export class LoginComponent implements OnInit {
           );
         },
       });
-  }
-
-  private safeReturnUrl(candidate: string | null): string {
-    if (!candidate || !candidate.startsWith('/') || candidate.startsWith('//')) {
-      return '/muro';
-    }
-
-    return candidate;
   }
 }

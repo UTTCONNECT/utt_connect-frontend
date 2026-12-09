@@ -2,20 +2,25 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
+import {
+  clearMagicLinkFlow,
+  readMagicLinkFlow,
+  safeReturnUrl,
+} from '../../../core/utils/magic-link-flow.util';
+import { BrandComponent } from '../../../shared/ui/brand/brand.component';
+import { IconsModule } from '../../../shared/ui/icons.module';
 
 interface FirebaseSignInResponse {
   idToken: string;
 }
 
-const MAGIC_EMAIL_KEY = 'utt-connect.magic-email';
-const RETURN_URL_KEY = 'utt-connect.return-url';
-
 @Component({
   selector: 'app-auth-callback',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, BrandComponent, IconsModule],
   templateUrl: './auth-callback.component.html',
 })
 export class AuthCallbackComponent implements OnInit {
@@ -33,7 +38,8 @@ export class AuthCallbackComponent implements OnInit {
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
-    this.returnUrl = this.safeReturnUrl(params.get('returnUrl'));
+    const flow = readMagicLinkFlow();
+    this.returnUrl = safeReturnUrl(params.get('returnUrl') ?? flow?.returnUrl ?? '/muro');
 
     const directToken = params.get('idToken');
     if (directToken) {
@@ -41,7 +47,7 @@ export class AuthCallbackComponent implements OnInit {
       return;
     }
 
-    const email = params.get('email') ?? this.readStorage(MAGIC_EMAIL_KEY) ?? '';
+    const email = params.get('email') ?? flow?.email ?? '';
     const oobCode = params.get('oobCode');
     const apiKey = params.get('apiKey') ?? environment.firebaseApiKey;
 
@@ -91,8 +97,16 @@ export class AuthCallbackComponent implements OnInit {
 
     this.auth.loginWithIdToken(idToken).subscribe({
       next: () => {
-        this.clearStorage();
-        void this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
+        const displayName = readMagicLinkFlow()?.displayName;
+        if (displayName) {
+          this.auth
+            .updateDisplayName(displayName)
+            .pipe(finalize(() => this.complete()))
+            .subscribe({ error: () => undefined });
+          return;
+        }
+
+        this.complete();
       },
       error: (error: unknown) => {
         this.working.set(false);
@@ -103,26 +117,8 @@ export class AuthCallbackComponent implements OnInit {
     });
   }
 
-  private readStorage(key: string): string | null {
-    if (typeof sessionStorage === 'undefined') {
-      return null;
-    }
-
-    return sessionStorage.getItem(key);
-  }
-
-  private clearStorage(): void {
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem(MAGIC_EMAIL_KEY);
-      sessionStorage.removeItem(RETURN_URL_KEY);
-    }
-  }
-
-  private safeReturnUrl(candidate: string | null): string {
-    if (!candidate || !candidate.startsWith('/') || candidate.startsWith('//')) {
-      return '/muro';
-    }
-
-    return candidate;
+  private complete(): void {
+    clearMagicLinkFlow();
+    void this.router.navigate(['/acceso/confirmado'], { replaceUrl: true });
   }
 }

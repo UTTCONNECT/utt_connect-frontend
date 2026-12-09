@@ -1,0 +1,37 @@
+<div class="auth-page">
+  <a class="back-link" routerLink="/login">
+    <lucide-icon name="arrow-left" [size]="18" /> Volver
+  </a>
+  <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+    <app-brand />
+  </a>
+
+  @if (authenticated()) {
+    <section class="auth-card auth-status success-card">
+      <span class="success-ring">
+        <lucide-icon name="circle-check" [size]="34" />
+      </span>
+      <span class="eyebrow">Identidad verificada</span>
+      <h1>Acceso confirmado</h1>
+      <p>Todo listo. Te estamos llevando a tu panel principal.</p>
+      <div class="redirect-progress" aria-label="Redirigiendo al dashboard">
+        <span></span>
+      </div>
+      <span class="redirect-label">
+        <lucide-icon name="loader-circle" class="spinner" [size]="16" />
+        Redirigiendo…
+      </span>
+      <button type="button" class="text-link status-link" (click)="goNow()">Entrar ahora</button>
+    </section>
+  } @else {
+    <section class="auth-card auth-status">
+      <span class="auth-icon status-error">
+        <lucide-icon name="circle-alert" [size]="24" />
+      </span>
+      <span class="eyebrow error-eyebrow">Sesión no iniciada</span>
+      <h1>No encontramos tu sesión</h1>
+      <p>Abre el enlace mágico desde este dispositivo o solicita uno nuevo para continuar.</p>
+      <a class="btn btn-primary wide" routerLink="/login">Solicitar enlace</a>
+    </section>
+  }
+</div>

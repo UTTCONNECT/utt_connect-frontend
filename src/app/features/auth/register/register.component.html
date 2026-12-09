@@ -1,0 +1,78 @@
+<div class="auth-page">
+  <a class="back-link" routerLink="/"> <lucide-icon name="arrow-left" [size]="18" /> Volver </a>
+  <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+    <app-brand />
+  </a>
+
+  <form class="auth-card auth-wide" [formGroup]="form" (ngSubmit)="submit()">
+    <span class="eyebrow">Registro de lector</span>
+    <h1>Crea tu cuenta</h1>
+    <p>
+      Tu correo quedará vinculado y no podrá modificarse después de verificarlo. No necesitas
+      contraseña: te enviaremos un enlace mágico.
+    </p>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Nombre completo</span>
+        <input
+          type="text"
+          formControlName="fullName"
+          placeholder="Ana Martínez"
+          autocomplete="name"
+        />
+        @if (submitted() && form.controls.fullName.hasError('required')) {
+          <small class="error">
+            <lucide-icon name="circle-alert" [size]="14" /> Escribe tu nombre.
+          </small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Correo institucional</span>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="nombre@utt.edu.mx"
+          autocomplete="email"
+        />
+        @if (submitted() && form.controls.email.hasError('required')) {
+          <small class="error">
+            <lucide-icon name="circle-alert" [size]="14" /> Escribe tu correo institucional.
+          </small>
+        }
+        @if (
+          submitted() &&
+          (form.controls.email.hasError('email') ||
+            form.controls.email.hasError('institutionalEmail'))
+        ) {
+          <small class="error">
+            <lucide-icon name="circle-alert" [size]="14" /> Usa un correo institucional válido.
+          </small>
+        }
+      </label>
+    </div>
+
+    @if (error()) {
+      <p class="error banner"><lucide-icon name="circle-alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <label class="check">
+      <input type="checkbox" formControlName="accepted" />
+      <span>Acepto el aviso de privacidad y los términos de uso.</span>
+    </label>
+
+    <button class="btn btn-primary wide" type="submit" [disabled]="loading()">
+      @if (loading()) {
+        <lucide-icon name="loader-circle" class="spinner" [size]="18" /> Enviando enlace…
+      } @else {
+        <lucide-icon name="send" [size]="18" /> Enviar enlace mágico
+      }
+    </button>
+
+    <p class="auth-switch">
+      ¿Ya tienes cuenta?
+      <a class="text-link" routerLink="/login">Inicia sesión</a>
+    </p>
+  </form>
+</div>
