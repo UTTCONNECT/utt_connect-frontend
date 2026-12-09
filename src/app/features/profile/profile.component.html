@@ -1,0 +1,141 @@
+<app-page-heading
+  eyebrow="Gestión personal"
+  title="Mi perfil y publicaciones"
+  description="Administra tu información y los avisos que has emitido."
+>
+  <app-notification-bell />
+</app-page-heading>
+
+<section class="profile-card">
+  <div class="profile-avatar">{{ initials() }}</div>
+  <div>
+    <h2>{{ auth.displayName() || 'Mi cuenta' }}</h2>
+    <p>{{ user()?.email }}</p>
+    <span class="badge">{{ auth.roleLabel() }}</span>
+  </div>
+  <span class="status" [class.active]="user()?.status === 'active'">
+    <i></i>{{ user()?.status === 'active' ? 'Cuenta activa' : user()?.status }}
+  </span>
+</section>
+
+<section class="content-card profile-form">
+  <div class="subheading compact">
+    <div>
+      <span class="eyebrow">Datos personales</span>
+      <h2>Editar mi información</h2>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-grid">
+      <label class="field">
+        <span>Nombre visible</span>
+        <input type="text" formControlName="displayName" maxlength="160" placeholder="Tu nombre" />
+        @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
+          <small class="error">
+            <lucide-icon name="circle-alert" [size]="14" /> Escribe un nombre válido.
+          </small>
+        }
+      </label>
+      <label class="field">
+        <span>Correo institucional</span>
+        <input type="email" [value]="user()?.email ?? ''" disabled />
+        <small class="hint">El correo no se puede modificar.</small>
+      </label>
+    </div>
+
+    @if (error()) {
+      <p class="error banner" role="alert">
+        <lucide-icon name="circle-alert" [size]="15" /> {{ error() }}
+      </p>
+    }
+    @if (success()) {
+      <p class="success banner" role="status">
+        <lucide-icon name="circle-check" [size]="15" /> {{ success() }}
+      </p>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        <lucide-icon name="save" [size]="17" />
+        {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </form>
+</section>
+
+<div class="subheading">
+  <div>
+    <span class="eyebrow">Contenido propio</span>
+    <h2>Mis publicaciones</h2>
+  </div>
+  @if (auth.hasPermission('avisos.crear')) {
+    <a class="btn btn-primary" routerLink="/muro/nuevo">
+      <lucide-icon name="plus" [size]="17" /> Nuevo aviso
+    </a>
+  }
+</div>
+
+@if (postsError()) {
+  <p class="error banner" role="alert">
+    <lucide-icon name="circle-alert" [size]="15" /> {{ postsError() }}
+  </p>
+}
+
+@if (postsLoading()) {
+  <div class="posts compact-posts">
+    @for (item of [1, 2]; track item) {
+      <div class="post-card skeleton-card" aria-hidden="true">
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-title"></span>
+        <span class="skeleton skeleton-line short"></span>
+      </div>
+    }
+  </div>
+} @else if (myPosts().length === 0) {
+  <div class="empty">
+    <lucide-icon name="file-text" [size]="32" />
+    <h3>Aún no has publicado avisos</h3>
+    <p>Cuando emitas un aviso aparecerá aquí para que puedas gestionarlo.</p>
+  </div>
+} @else {
+  <div class="posts compact-posts">
+    @for (post of myPosts(); track post.id) {
+      <article class="post-card">
+        <div class="post-meta">
+          <span class="department-icon">
+            <lucide-icon name="file-text" [size]="19" />
+          </span>
+          <div>
+            <strong>{{ post.title }}</strong>
+            <small
+              >{{ post.publishedAt | timeAgo }} · {{ post.departmentName || 'Departamento' }}</small
+            >
+          </div>
+          <div class="post-menu">
+            <a
+              class="icon-btn"
+              [routerLink]="['/muro', post.id, 'editar']"
+              aria-label="Editar aviso"
+            >
+              <lucide-icon name="edit-3" [size]="17" />
+            </a>
+            <button
+              type="button"
+              class="icon-btn danger"
+              aria-label="Archivar aviso"
+              [disabled]="removingId() === post.id"
+              (click)="remove(post)"
+            >
+              <lucide-icon name="trash-2" [size]="17" />
+            </button>
+          </div>
+        </div>
+        <p>{{ post.body }}</p>
+        <div class="post-actions">
+          <a class="btn btn-ghost" [routerLink]="['/muro', post.id]">Ver más</a>
+        </div>
+      </article>
+    }
+  </div>
+}
