@@ -1,0 +1,290 @@
+<div class="mx-auto max-w-5xl">
+  <a
+    [routerLink]="isEdit ? ['/muro', announcementId] : ['/muro']"
+    class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-brand-700"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M10.5 18.75 3.75 12l6.75-6.75M3.75 12h16.5"
+      />
+    </svg>
+    {{ isEdit ? 'Volver al aviso' : 'Volver al muro' }}
+  </a>
+
+  <div class="mt-5">
+    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">
+      {{ isEdit ? 'Editar publicación' : 'Nueva publicación' }}
+    </p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+      {{ isEdit ? 'Actualiza el aviso' : 'Publica un aviso' }}
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+      Comparte información oficial con la comunidad. Los avisos se publican a nombre de tu
+      departamento y quedan visibles en el muro.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-24">
+      <app-spinner label="Cargando aviso…" />
+    </div>
+  } @else if (isEdit && error() && !post()) {
+    <div class="card mt-6 p-8 text-center">
+      <p class="text-lg font-bold text-slate-900">Aviso no disponible</p>
+      <p class="mt-2 text-sm text-slate-500">{{ error() }}</p>
+      <a routerLink="/muro" class="btn-primary mt-6"> Volver al muro </a>
+    </div>
+  } @else if (isEdit && !canEdit()) {
+    <div class="card mt-6 p-8 text-center">
+      <p class="text-lg font-bold text-slate-900">No puedes editar este aviso</p>
+      <p class="mt-2 text-sm text-slate-500">Solo el autor o un moderador puede modificarlo.</p>
+      <a [routerLink]="['/muro', announcementId]" class="btn-primary mt-6"> Volver al aviso </a>
+    </div>
+  } @else {
+    <form
+      class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+    >
+      <div class="card p-5 sm:p-7">
+        @if (error()) {
+          <div class="alert-error mb-5" role="alert">{{ error() }}</div>
+        }
+
+        <div class="space-y-5">
+          <div>
+            <label class="label" for="post-department">Departamento</label>
+            <select
+              id="post-department"
+              class="input"
+              formControlName="departmentId"
+              [class.border-red-300]="
+                form.controls.departmentId.invalid && form.controls.departmentId.touched
+              "
+            >
+              <option value="">Selecciona un departamento</option>
+              @for (department of departmentsList(); track department.id) {
+                <option [value]="department.id">
+                  {{ department.name }}{{ department.isActive ? '' : ' (inactivo)' }}
+                </option>
+              }
+            </select>
+            @if (
+              form.controls.departmentId.touched && form.controls.departmentId.hasError('required')
+            ) {
+              <p class="form-error">Selecciona el departamento responsable.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label" for="post-title">Título</label>
+            <input
+              id="post-title"
+              type="text"
+              class="input"
+              formControlName="title"
+              maxlength="200"
+              placeholder="Ej. Convocatoria de becas 2026"
+              [class.border-red-300]="form.controls.title.invalid && form.controls.title.touched"
+            />
+            <div class="mt-1 flex justify-between gap-3">
+              @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+                <p class="form-error">El título es obligatorio.</p>
+              } @else {
+                <span></span>
+              }
+              <span class="text-[11px] text-slate-400">
+                {{ form.controls.title.value.length }}/200
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="post-body">Contenido</label>
+            <textarea
+              id="post-body"
+              class="input min-h-48 resize-y leading-7"
+              formControlName="body"
+              maxlength="20000"
+              placeholder="Escribe los detalles, fechas, requisitos y enlaces de interés…"
+              [class.border-red-300]="form.controls.body.invalid && form.controls.body.touched"
+            ></textarea>
+            <div class="mt-1 flex justify-between gap-3">
+              @if (form.controls.body.touched && form.controls.body.hasError('required')) {
+                <p class="form-error">El contenido es obligatorio.</p>
+              } @else {
+                <span></span>
+              }
+              <span class="text-[11px] text-slate-400">
+                {{ form.controls.body.value.length }}/20000
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 border-t border-slate-100 pt-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Adjuntos</h2>
+              <p class="mt-1 max-w-lg text-xs leading-5 text-slate-500">
+                El backend guarda los adjuntos por URL pública. Puedes añadir enlaces a documentos,
+                imágenes o drive. Límite: 10 MB por archivo.
+              </p>
+            </div>
+            <button type="button" class="btn-secondary shrink-0" (click)="addAttachment()">
+              + Añadir enlace
+            </button>
+          </div>
+
+          @if (attachments.length === 0) {
+            <div
+              class="mt-4 rounded-2xl border border-dashed border-slate-300 px-4 py-5 text-center text-xs text-slate-400"
+            >
+              Sin adjuntos por ahora.
+            </div>
+          } @else {
+            <div class="mt-4 space-y-4">
+              @for (attachment of attachments.controls; track attachment; let index = $index) {
+                <div
+                  class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                  [formGroup]="attachment"
+                >
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Adjunto {{ index + 1 }}
+                    </p>
+                    <button
+                      type="button"
+                      class="text-xs font-bold text-red-600 hover:underline"
+                      (click)="removeAttachment(index)"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+
+                  <div class="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+                    <div>
+                      <label class="label" [for]="'attachment-url-' + index"> URL pública </label>
+                      <input
+                        [id]="'attachment-url-' + index"
+                        type="url"
+                        class="input"
+                        formControlName="url"
+                        placeholder="https://ejemplo.com/documento.pdf"
+                        [class.border-red-300]="
+                          attachment.controls.url.invalid && attachment.controls.url.touched
+                        "
+                      />
+                      @if (
+                        attachment.controls.url.touched &&
+                        attachment.controls.url.hasError('pattern')
+                      ) {
+                        <p class="form-error">Usa una URL que empiece con http(s)://.</p>
+                      }
+                    </div>
+
+                    <div>
+                      <label class="label" [for]="'attachment-size-' + index"> Tamaño (MB) </label>
+                      <input
+                        [id]="'attachment-size-' + index"
+                        type="number"
+                        min="0.01"
+                        [max]="maxAttachmentMb"
+                        step="0.1"
+                        class="input"
+                        formControlName="sizeMb"
+                        placeholder="Opcional"
+                        [class.border-red-300]="
+                          attachment.controls.sizeMb.invalid && attachment.controls.sizeMb.touched
+                        "
+                      />
+                      @if (
+                        attachment.controls.sizeMb.touched &&
+                        attachment.controls.sizeMb.hasError('max')
+                      ) {
+                        <p class="form-error">El límite es de 10 MB.</p>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <label class="label" [for]="'attachment-name-' + index">
+                      Nombre visible (opcional)
+                    </label>
+                    <input
+                      [id]="'attachment-name-' + index"
+                      type="text"
+                      class="input"
+                      formControlName="name"
+                      maxlength="255"
+                      placeholder="Ej. Convocatoria completa.pdf"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div
+          class="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end"
+        >
+          <a
+            [routerLink]="isEdit ? ['/muro', announcementId] : ['/muro']"
+            class="btn-ghost justify-center"
+          >
+            Cancelar
+          </a>
+          <button type="submit" class="btn-primary justify-center px-6" [disabled]="submitting()">
+            {{ submitting() ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Publicar aviso' }}
+          </button>
+        </div>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-3xl bg-brand-900 p-5 text-white">
+          <p class="text-sm font-bold">Antes de publicar</p>
+          <ul class="mt-4 space-y-3 text-xs leading-5 text-brand-100/85">
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Verifica que la información sea oficial y esté actualizada.
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Usa un título claro que resuma la novedad.
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Incluye fechas y enlaces de contacto cuando apliquen.
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-300">●</span>
+              Los adjuntos deben ser enlaces públicos de máximo 10 MB.
+            </li>
+          </ul>
+        </div>
+
+        <div class="card p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            ¿Quién puede publicar?
+          </p>
+          <p class="mt-2 text-xs leading-6 text-slate-500">
+            Los gestores de cada departamento y los moderadores con permiso
+            <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-700"
+              >avisos.crear</code
+            >. El backend valida el permiso y la pertenencia al departamento.
+          </p>
+        </div>
+      </aside>
+    </form>
+  }
+</div>
