@@ -4,9 +4,8 @@ import { finalize } from 'rxjs';
 import { Announcement, Department, DepartmentManager } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
-import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
-import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { IconsModule } from '../../../shared/ui/icons.module';
 import { AnnouncementService } from '../../posts/announcement.service';
 import { PostCardComponent } from '../../posts/post-card/post-card.component';
 import { DepartmentService } from '../department.service';
@@ -15,7 +14,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3
 
 @Component({
   selector: 'app-department-detail',
-  imports: [RouterLink, AvatarComponent, PostCardComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [RouterLink, PostCardComponent, EmptyStateComponent, IconsModule],
   templateUrl: './department-detail.component.html',
 })
 export class DepartmentDetailComponent implements OnInit {

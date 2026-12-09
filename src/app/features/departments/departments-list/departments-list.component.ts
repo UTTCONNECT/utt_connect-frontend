@@ -1,83 +1,171 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Department } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
-import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
-import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
-import { DepartmentCardComponent } from '../department-card/department-card.component';
+import { IconsModule } from '../../../shared/ui/icons.module';
+import { PageHeadingComponent } from '../../../shared/ui/page-heading/page-heading.component';
 import { DepartmentService } from '../department.service';
+
+const URL_PATTERN = /^https?:\/\/\S+$/i;
 
 @Component({
   selector: 'app-departments-list',
-  imports: [
-    FormsModule,
-    RouterLink,
-    DepartmentCardComponent,
-    PaginationComponent,
-    EmptyStateComponent,
-  ],
+  imports: [ReactiveFormsModule, RouterLink, IconsModule, PageHeadingComponent],
   templateUrl: './departments-list.component.html',
 })
 export class DepartmentsListComponent implements OnInit {
   private readonly departments = inject(DepartmentService);
-  private readonly route = inject(ActivatedRoute);
+  private readonly formBuilder = inject(FormBuilder);
   readonly auth = inject(AuthService);
 
   readonly items = signal<Department[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
-  readonly total = signal(0);
-  readonly totalPages = signal(0);
-  readonly page = signal(1);
-  readonly limit = 9;
   readonly search = signal('');
-  readonly includeInactive = signal(false);
-  readonly denied = signal(this.route.snapshot.queryParamMap.get('denied') === '1');
+  readonly modalOpen = signal(false);
+  readonly editing = signal<Department | null>(null);
+  readonly submitting = signal(false);
+  readonly formError = signal('');
+  readonly removingId = signal<string | null>(null);
   readonly canManage = computed(() => this.auth.hasPermission('departamentos.gestionar'));
+
+  readonly filtered = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    if (!term) {
+      return this.items();
+    }
+
+    return this.items().filter(
+      (item) =>
+        item.name.toLowerCase().includes(term) || item.description.toLowerCase().includes(term),
+    );
+  });
+
+  readonly form = this.formBuilder.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(120)]],
+    description: ['', [Validators.maxLength(500)]],
+    logoUrl: ['', [Validators.pattern(URL_PATTERN), Validators.maxLength(2048)]],
+    contactEmail: ['', [Validators.email, Validators.maxLength(320)]],
+    isActive: [true],
+  });
 
   ngOnInit(): void {
     this.load();
   }
 
-  applyFilters(): void {
-    this.page.set(1);
-    this.load();
+  openCreate(): void {
+    this.editing.set(null);
+    this.formError.set('');
+    this.form.reset({
+      name: '',
+      description: '',
+      logoUrl: '',
+      contactEmail: '',
+      isActive: true,
+    });
+    this.modalOpen.set(true);
   }
 
-  clearFilters(): void {
-    this.search.set('');
-    this.includeInactive.set(false);
-    this.page.set(1);
-    this.load();
+  openEdit(department: Department): void {
+    this.editing.set(department);
+    this.formError.set('');
+    this.form.reset({
+      name: department.name,
+      description: department.description ?? '',
+      logoUrl: department.logoUrl ?? '',
+      contactEmail: department.contactEmail ?? '',
+      isActive: department.isActive,
+    });
+    this.modalOpen.set(true);
   }
 
-  goToPage(page: number): void {
-    this.page.set(page);
-    this.load();
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  closeModal(): void {
+    if (this.submitting()) {
+      return;
     }
+    this.modalOpen.set(false);
+    this.editing.set(null);
   }
 
-  toggleInactive(): void {
-    if (!this.canManage()) {
-      this.includeInactive.set(false);
+  submit(): void {
+    this.formError.set('');
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.formError.set('Revisa los campos marcados antes de continuar.');
       return;
     }
 
-    this.includeInactive.set(!this.includeInactive());
-    this.applyFilters();
+    const raw = this.form.getRawValue();
+    const payload = {
+      name: raw.name.trim(),
+      description: raw.description.trim(),
+      logoUrl: raw.logoUrl.trim() || undefined,
+      contactEmail: raw.contactEmail.trim() || undefined,
+      isActive: raw.isActive,
+    };
+
+    this.submitting.set(true);
+    const editing = this.editing();
+    const request = editing
+      ? this.departments.update(editing.id, payload)
+      : this.departments.create(payload);
+
+    request.pipe(finalize(() => this.submitting.set(false))).subscribe({
+      next: () => {
+        this.modalOpen.set(false);
+        this.editing.set(null);
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.formError.set(
+          apiErrorMessage(
+            error,
+            editing ? 'No pudimos guardar los cambios.' : 'No pudimos crear el departamento.',
+          ),
+        );
+      },
+    });
   }
 
-  retry(): void {
-    this.load();
+  remove(department: Department): void {
+    const confirmed =
+      typeof window === 'undefined' ||
+      window.confirm(
+        `¿Archivar el departamento ${department.name}? Dejará de aparecer en el directorio.`,
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.error.set('');
+    this.removingId.set(department.id);
+
+    this.departments
+      .remove(department.id)
+      .pipe(finalize(() => this.removingId.set(null)))
+      .subscribe({
+        next: () => this.load(),
+        error: (error: unknown) => {
+          this.error.set(apiErrorMessage(error, 'No pudimos archivar el departamento.'));
+        },
+      });
   }
 
-  dismissDenied(): void {
-    this.denied.set(false);
+  initials(department: Department): string {
+    return (
+      department.name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0]?.toUpperCase() ?? '')
+        .join('') || 'UTT'
+    );
   }
 
   private load(): void {
@@ -85,23 +173,12 @@ export class DepartmentsListComponent implements OnInit {
     this.error.set('');
 
     this.departments
-      .list({
-        search: this.search().trim() || undefined,
-        includeInactive: this.includeInactive() || undefined,
-        page: this.page(),
-        limit: this.limit,
-      })
+      .list({ limit: 100, includeInactive: this.canManage() || undefined })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (result) => {
-          this.items.set(result.data);
-          this.total.set(result.total);
-          this.totalPages.set(result.totalPages);
-        },
+        next: (result) => this.items.set(result.data),
         error: (error: unknown) => {
           this.items.set([]);
-          this.total.set(0);
-          this.totalPages.set(0);
           this.error.set(
             apiErrorMessage(error, 'No pudimos cargar los departamentos. Intenta de nuevo.'),
           );

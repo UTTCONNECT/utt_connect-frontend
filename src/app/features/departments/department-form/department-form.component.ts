@@ -4,14 +4,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DepartmentPayload } from '../../../core/models';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
-import { SpinnerComponent } from '../../../shared/components/spinner/spinner.component';
+import { IconsModule } from '../../../shared/ui/icons.module';
+import { PageHeadingComponent } from '../../../shared/ui/page-heading/page-heading.component';
 import { DepartmentService } from '../department.service';
 
 const URL_PATTERN = /^https?:\/\/\S+$/i;
 
 @Component({
   selector: 'app-department-form',
-  imports: [ReactiveFormsModule, RouterLink, SpinnerComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconsModule, PageHeadingComponent],
   templateUrl: './department-form.component.html',
 })
 export class DepartmentFormComponent implements OnInit {
