@@ -1,0 +1,57 @@
+<app-page-heading
+  [eyebrow]="headings().eyebrow"
+  [title]="headings().title"
+  [description]="headings().description"
+>
+  <app-notification-bell />
+</app-page-heading>
+
+@if (error()) {
+  <div class="info-alert">
+    <lucide-icon name="circle-alert" [size]="20" />
+    <div>
+      <h3>No pudimos cargar la bandeja</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Reintentar</button>
+    </div>
+  </div>
+} @else if (loading()) {
+  <div class="conversation-list">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="conversation" aria-hidden="true">
+        <span class="skeleton skeleton-avatar"></span>
+        <span class="conversation-copy">
+          <span class="skeleton skeleton-line"></span>
+          <span class="skeleton skeleton-line short"></span>
+        </span>
+      </div>
+    }
+  </div>
+} @else if (conversations().length === 0) {
+  <div class="empty">
+    <lucide-icon name="message-circle" [size]="34" />
+    <h3>Sin conversaciones por ahora</h3>
+    <p>Cuando contactes a un departamento desde un aviso, la conversación aparecerá aquí.</p>
+    <a class="btn btn-secondary" routerLink="/muro">Ir al muro</a>
+  </div>
+} @else {
+  <div class="conversation-list">
+    @for (conversation of conversations(); track conversation.id) {
+      <a class="conversation" [routerLink]="['/mensajes', conversation.id]">
+        <span class="avatar icon-avatar">
+          <lucide-icon [name]="auth.isManager() ? 'user' : 'building-2'" [size]="21" />
+        </span>
+        <span class="conversation-copy">
+          <b>{{ titleFor(conversation) }}</b>
+          <small>{{ preview(conversation) }}</small>
+        </span>
+        <span class="conversation-status">
+          <small>{{ timestamp(conversation) | timeAgo }}</small>
+          @if (conversation.unread > 0) {
+            <b>{{ conversation.unread }}</b>
+          }
+        </span>
+      </a>
+    }
+  </div>
+}

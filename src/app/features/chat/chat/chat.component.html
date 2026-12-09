@@ -1,0 +1,130 @@
+<div class="chat-card">
+  <header class="chat-header">
+    <a class="icon-btn" routerLink="/mensajes" aria-label="Regresar a mensajes">
+      <lucide-icon name="arrow-left" [size]="21" />
+    </a>
+    <span class="avatar icon-avatar">
+      <lucide-icon [name]="auth.isManager() ? 'user' : 'building-2'" [size]="21" />
+    </span>
+    <div>
+      <strong>{{ title() }}</strong>
+      <small><i></i> En línea · Atención hasta 17:00</small>
+    </div>
+  </header>
+
+  <div class="chat-body" #chatBody>
+    @if (error()) {
+      <div class="chat-alert">
+        <lucide-icon name="circle-alert" [size]="18" />
+        <span>{{ error() }}</span>
+      </div>
+    } @else if (loading()) {
+      <div class="chat-loading">
+        <lucide-icon name="loader-circle" class="spinner" [size]="26" />
+        <span>Cargando mensajes…</span>
+      </div>
+    } @else {
+      <span class="day-separator">Conversación</span>
+
+      @for (message of messages(); track message.id) {
+        <div class="bubble-wrap" [class.sent]="isMine(message)">
+          <div class="bubble">
+            @if (message.body) {
+              <p>{{ message.body }}</p>
+            }
+            @for (attachment of message.attachments; track attachment.url) {
+              <a
+                class="bubble-file"
+                [href]="attachment.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <lucide-icon name="file-text" [size]="21" />
+                <span>
+                  <b>{{ fileName(attachment) }}</b>
+                  <small>Adjunto</small>
+                </span>
+                <lucide-icon name="download" [size]="17" />
+              </a>
+            }
+            <small>{{ message.createdAt | date: 'HH:mm' }}</small>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty chat-empty">
+          <lucide-icon name="message-circle" [size]="30" />
+          <p>Inicia la conversación con un mensaje.</p>
+        </div>
+      }
+    }
+  </div>
+
+  @if (sendError()) {
+    <p class="error banner" role="alert">
+      <lucide-icon name="circle-alert" [size]="15" /> {{ sendError() }}
+    </p>
+  }
+
+  @if (attachmentOpen()) {
+    <div class="attachment-compose">
+      <label class="field">
+        <span>URL del adjunto</span>
+        <input
+          type="url"
+          [ngModel]="attachmentUrl()"
+          (ngModelChange)="attachmentUrl.set($event)"
+          name="attachmentUrl"
+          placeholder="https://ejemplo.com/documento.pdf"
+        />
+      </label>
+      <label class="field">
+        <span>Nombre visible (opcional)</span>
+        <input
+          type="text"
+          [ngModel]="attachmentName()"
+          (ngModelChange)="attachmentName.set($event)"
+          name="attachmentName"
+          placeholder="Acuse_Recibo.pdf"
+        />
+      </label>
+      @if (attachmentUrl() && !validAttachment()) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> Usa una URL http(s) válida.
+        </small>
+      }
+    </div>
+  }
+
+  <div class="composer">
+    <button
+      type="button"
+      class="icon-btn"
+      [class.active]="attachmentOpen()"
+      aria-label="Adjuntar archivo por URL"
+      (click)="toggleAttachment()"
+    >
+      <lucide-icon name="paperclip" [size]="20" />
+    </button>
+    <input
+      placeholder="Escribe un mensaje…"
+      [ngModel]="draft()"
+      (ngModelChange)="onDraft($event)"
+      (keydown)="onEnter($event)"
+      name="draft"
+      aria-label="Mensaje"
+    />
+    <button
+      type="button"
+      class="icon-btn send-btn"
+      aria-label="Enviar mensaje"
+      [disabled]="!canSend()"
+      (click)="send()"
+    >
+      <lucide-icon
+        [name]="sending() ? 'loader-circle' : 'send'"
+        [class.spinner]="sending()"
+        [size]="19"
+      />
+    </button>
+  </div>
+</div>

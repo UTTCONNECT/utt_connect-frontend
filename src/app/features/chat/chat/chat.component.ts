@@ -1,0 +1,227 @@
+import { DatePipe } from '@angular/common';
+import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize, Subscription } from 'rxjs';
+import { ChatAttachment, ChatMessage, Conversation } from '../../../core/models';
+import { AuthService } from '../../../core/services/auth.service';
+import { ChatService } from '../../../core/services/chat.service';
+import { apiErrorMessage } from '../../../core/utils/api-error.util';
+import { IconsModule } from '../../../shared/ui/icons.module';
+
+const URL_PATTERN = /^https?:\/\/\S+$/i;
+
+@Component({
+  selector: 'app-chat',
+  imports: [FormsModule, RouterLink, DatePipe, IconsModule],
+  templateUrl: './chat.component.html',
+})
+export class ChatComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly chat = inject(ChatService);
+  readonly auth = inject(AuthService);
+
+  @ViewChild('chatBody') chatBody?: ElementRef<HTMLDivElement>;
+
+  readonly conversation = signal<Conversation | null>(null);
+  readonly messages = signal<ChatMessage[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal('');
+  readonly sending = signal(false);
+  readonly sendError = signal('');
+  readonly draft = signal('');
+  readonly attachmentOpen = signal(false);
+  readonly attachmentUrl = signal('');
+  readonly attachmentName = signal('');
+
+  private conversationId = '';
+  private messageSubscription: Subscription | null = null;
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      void this.router.navigateByUrl('/mensajes');
+      return;
+    }
+
+    this.conversationId = id;
+    this.connect();
+    this.loadConversation();
+    this.loadMessages();
+  }
+
+  ngOnDestroy(): void {
+    this.messageSubscription?.unsubscribe();
+  }
+
+  title(): string {
+    const conversation = this.conversation();
+    return conversation?.departmentName || conversation?.title || 'Conversación';
+  }
+
+  isMine(message: ChatMessage): boolean {
+    return message.senderUserId === this.auth.user()?.id;
+  }
+
+  onDraft(value: string): void {
+    this.draft.set(value);
+  }
+
+  toggleAttachment(): void {
+    this.attachmentOpen.update((open) => !open);
+  }
+
+  canSend(): boolean {
+    return !this.sending() && this.draft().trim().length > 0;
+  }
+
+  send(): void {
+    if (!this.canSend()) {
+      return;
+    }
+
+    const body = this.draft().trim();
+    const attachment = this.validAttachment();
+    const attachments: ChatAttachment[] | undefined = attachment ? [attachment] : undefined;
+
+    this.sendError.set('');
+    this.sending.set(true);
+
+    this.chat
+      .send(this.conversationId, { body, attachments })
+      .pipe(finalize(() => this.sending.set(false)))
+      .subscribe({
+        next: (message) => {
+          this.appendMessage(message);
+          this.draft.set('');
+          this.attachmentUrl.set('');
+          this.attachmentName.set('');
+          this.attachmentOpen.set(false);
+          this.chat.markRead(this.conversationId).subscribe({ error: () => undefined });
+          this.scrollToBottom();
+        },
+        error: (error: unknown) => {
+          this.sendError.set(apiErrorMessage(error, 'No pudimos enviar el mensaje.'));
+        },
+      });
+  }
+
+  onEnter(event: Event): void {
+    const keyboardEvent = event as KeyboardEvent;
+    if (keyboardEvent.key === 'Enter' && !keyboardEvent.shiftKey) {
+      event.preventDefault();
+      this.send();
+    }
+  }
+
+  attachmentLabel(): string {
+    const url = this.validAttachment()?.url ?? this.attachmentUrl().trim();
+    if (!url) {
+      return '';
+    }
+
+    const name = this.attachmentName().trim();
+    if (name) {
+      return name;
+    }
+
+    try {
+      const parsed = new URL(url);
+      return parsed.pathname.split('/').filter(Boolean).pop() || parsed.hostname;
+    } catch {
+      return url;
+    }
+  }
+
+  fileName(attachment: ChatAttachment): string {
+    if (attachment.name) {
+      return attachment.name;
+    }
+
+    try {
+      const parsed = new URL(attachment.url);
+      return decodeURIComponent(
+        parsed.pathname.split('/').filter(Boolean).pop() || parsed.hostname,
+      );
+    } catch {
+      return attachment.url;
+    }
+  }
+
+  validAttachment(): ChatAttachment | null {
+    const url = this.attachmentUrl().trim();
+    if (!url || !URL_PATTERN.test(url)) {
+      return null;
+    }
+
+    const name = this.attachmentName().trim();
+    return { url, name: name || undefined };
+  }
+
+  private connect(): void {
+    const token = this.auth.session()?.accessToken;
+    if (token) {
+      this.chat.connect(token);
+    }
+    this.chat.joinConversation(this.conversationId);
+
+    this.messageSubscription = this.chat.messages$.subscribe((message) => {
+      if (message.conversationId === this.conversationId) {
+        this.appendMessage(message);
+        this.chat.markRead(this.conversationId).subscribe({ error: () => undefined });
+        this.scrollToBottom();
+      }
+    });
+  }
+
+  private loadConversation(): void {
+    this.chat.listConversations().subscribe({
+      next: (conversations) => {
+        const found = conversations.find((item) => item.id === this.conversationId) ?? null;
+        this.conversation.set(found);
+      },
+      error: () => this.conversation.set(null),
+    });
+  }
+
+  private loadMessages(): void {
+    this.loading.set(true);
+    this.error.set('');
+
+    this.chat
+      .listMessages(this.conversationId, { limit: 100 })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (result) => {
+          const ascending = [...result.data].sort(
+            (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+          );
+          this.messages.set(ascending);
+          this.chat.markRead(this.conversationId).subscribe({ error: () => undefined });
+          this.scrollToBottom();
+        },
+        error: (error: unknown) => {
+          this.messages.set([]);
+          this.error.set(
+            apiErrorMessage(error, 'No pudimos cargar la conversación. Intenta de nuevo.'),
+          );
+        },
+      });
+  }
+
+  private appendMessage(message: ChatMessage): void {
+    this.messages.update((messages) =>
+      messages.some((item) => item.id === message.id) ? messages : [...messages, message],
+    );
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      const element = this.chatBody?.nativeElement;
+      if (element) {
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 60);
+  }
+}
