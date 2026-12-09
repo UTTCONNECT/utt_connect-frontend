@@ -10,12 +10,7 @@ import { IconsModule } from '../../ui/icons.module';
     @if (attachments().length > 0) {
       <div class="attachment-list">
         @for (attachment of attachments(); track attachment.url) {
-          <a
-            [href]="attachment.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="attachment"
-          >
+          <a [href]="attachment.url" target="_blank" rel="noopener noreferrer" class="attachment">
             <lucide-icon name="file-text" [size]="20" />
             <span>
               <b>{{ attachment.name || nameFromUrl(attachment.url) }}</b>

@@ -26,9 +26,7 @@ export const routes: Routes = [
   {
     path: 'recuperar',
     loadComponent: () =>
-      import('./features/auth/recover/recover.component').then(
-        (module) => module.RecoverComponent,
-      ),
+      import('./features/auth/recover/recover.component').then((module) => module.RecoverComponent),
   },
   {
     path: 'acceso/enviado',
@@ -62,9 +60,7 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./layout/app-shell/app-shell.component').then(
-        (module) => module.AppShellComponent,
-      ),
+      import('./layout/app-shell/app-shell.component').then((module) => module.AppShellComponent),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'muro' },
       {
@@ -106,16 +102,12 @@ export const routes: Routes = [
       {
         path: 'mensajes/:id',
         loadComponent: () =>
-          import('./features/chat/chat/chat.component').then(
-            (module) => module.ChatComponent,
-          ),
+          import('./features/chat/chat/chat.component').then((module) => module.ChatComponent),
       },
       {
         path: 'perfil',
         loadComponent: () =>
-          import('./features/profile/profile.component').then(
-            (module) => module.ProfileComponent,
-          ),
+          import('./features/profile/profile.component').then((module) => module.ProfileComponent),
       },
       {
         path: 'notifications',
@@ -166,9 +158,7 @@ export const routes: Routes = [
         path: 'auditoria',
         canActivate: [permissionGuard('auditoria.ver')],
         loadComponent: () =>
-          import('./features/audit/audit.component').then(
-            (module) => module.AuditComponent,
-          ),
+          import('./features/audit/audit.component').then((module) => module.AuditComponent),
       },
     ],
   },

@@ -1,71 +1,33 @@
-## Resumen
+# Rediseño completo de UTT Connect (Angular 21)
 
-Implementa el frontend completo de **UTT Connect** en Angular 21: muro
-institucional de avisos y directorio de departamentos, con diseño
-mobile-first basado en el Figma, autenticación por enlace mágico y PWA.
+Implementa la réplica del prototipo de UTT Connect y conecta cada pantalla con los servicios reales del backend, con navegación y permisos derivados del JWT.
 
-## Alcance
+## Qué incluye
 
-### Muro de avisos
+- **Sistema de diseño**: tokens del prototipo, tipografía Inter, iconos Lucide, paleta verde/vino, fondo `#f5f7f8`, estilos mobile-first y componentes compartidos (`brand`, `page-heading`, `notification-bell`, `empty-state`, `attachment-list`, `pagination`).
+- **Landing pública** con hero, vista previa tipo teléfono, FAQ interactivo y footer.
+- **Autenticación con enlace mágico**: login, registro, recuperación, enlace enviado, enlace expirado, acceso confirmado y callback de Firebase. Sin contraseñas, códigos de 6 dígitos ni recuperación por contraseña.
+- **Shell por rol** (`administrador`, `departamento`/Gestor, `lector`) con navegación lateral, barra inferior móvil, sesión y cierre de sesión.
+- **Muro de avisos**: búsqueda, filtro por departamento y fecha, paginación, tarjetas de aviso, adjuntos por URL, acciones de edición/archivo y botón "Contactar" que abre un chat.
+- **Detalle y editor de avisos** con validaciones, contador de caracteres y adjuntos por URL (límite 10 MB).
+- **Departamentos**: directorio, detalle, avisos del área, gestores asignados y CRUD para administradores.
+- **Cuentas**: búsqueda, filtro por estado y rol, activar/suspender, eliminar, asignar/revocar roles y consultar permisos.
+- **Auditoría**: métricas reales, filtros por tipo de evento y resultado, tabla paginada y exportación CSV.
+- **Mensajería y chat**: bandeja de conversaciones, mensajes REST + WebSocket (`chat:join`, `chat:message`), envío, marcado de lectura y adjuntos por URL.
+- **Perfil**: edición de nombre visible y listado de publicaciones propias.
+- **Centro de notificaciones** (`/notifications`) y campana con contador de no leídas.
 
-- Feed paginado con búsqueda y filtro por departamento.
-- Tarjeta de aviso con departamento, autor y tiempo relativo.
-- Detalle del aviso con adjuntos y metadatos de publicación.
-- Crear/editar aviso con validación y adjuntos por URL pública (≤ 10 MB).
-- Edición para autor o moderador (`avisos.moderar`) y archivado.
+## Alineación con el backend
 
-### Departamentos
+- Roles: `lector`, `departamento`, `administrador`.
+- Permisos usados por las guardas y la UI: `avisos.crear`, `avisos.moderar`, `chat.iniciar`, `departamentos.gestionar`, `usuarios.gestionar`, `auditoria.ver`.
+- Endpoints reales de `announcements`, `departments`, `chat`, `notifications`, `users`, `rbac` y `audit`.
+- Los adjuntos se manejan por URL pública porque el backend no expone subida de archivos.
+- Las cuentas se crean al verificar el enlace mágico; no existe `POST /users`.
 
-- Directorio con búsqueda, filtro de inactivos y paginación.
-- Detalle con gestores asignados y avisos recientes.
-- Alta, edición y archivado (`departamentos.gestionar`).
-- Asignación/remoción de gestores por UUID.
-
-### Autenticación y seguridad
-
-- Enlace mágico: `POST /auth/magic-link` → `/auth/callback` → Identity
-  Toolkit → `POST /auth/verify`.
-- Fallback para pegar un `idToken` manualmente.
-- JWT persistido con `SessionStore` y adjuntado por `authInterceptor`.
-- Guardas `authGuard` y `permissionGuard` por permiso.
-- `GET /auth/me` para refrescar roles/permisos al iniciar.
-
-### UI/UX
-
-- Tema verde institucional con Tailwind 4 y tokens `brand`.
-- Layout responsive con sidebar en escritorio y navegación inferior en móvil.
-- Componentes compartidos: avatar, spinner, paginación, empty state y adjuntos.
-- Pipes `timeAgo` y `fileSize` en español (`es-MX`).
-
-### PWA
-
-- `manifest.webmanifest`, icono SVG y service worker propio.
-- Registro del service worker solo en producción; el API nunca se cachea.
-
-## Pruebas y validaciones
+## Verificación
 
 - `npm run build` ✅
-- `npm test` ✅ — 8 archivos, 23 pruebas
-- `npx prettier --check` ✅
-- Revisión visual con datos mock en escritorio y móvil (390 px), sin errores de
-  consola.
-
-## Notas de implementación
-
-- Las rutas se renderizan en cliente (`app.routes.server.ts`) para evitar que
-  el SSR llame al backend durante el build.
-- El backend no expone subida de archivos: los adjuntos se envían como URL
-  pública y se validan contra el límite de 10 MB.
-- `environment.firebaseApiKey` puede quedar vacío; el callback usa la `apiKey`
-  incluida en el enlace de Firebase.
-- No se versionan `.env`, credenciales ni `node_modules` (se amplió
-  `.gitignore`).
-
-## Cómo probar
-
-```bash
-npm install
-npm start        # http://localhost:4200
-npm test
-npm run build
-```
+- `npm test -- --watch=false` ✅ (23 pruebas)
+- `npx prettier --check` sobre los archivos modificados ✅
+- Revisión visual del landing, login y muro en el navegador, sin errores de consola.
