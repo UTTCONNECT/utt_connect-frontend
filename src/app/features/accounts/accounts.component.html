@@ -1,0 +1,248 @@
+<app-page-heading
+  eyebrow="Administrador del sistema"
+  title="Cuentas departamentales y usuarios"
+  description="Asigna gestores y administra usuarios de la plataforma."
+>
+  <app-notification-bell />
+</app-page-heading>
+
+<div class="feed-controls">
+  <label class="search">
+    <lucide-icon name="search" [size]="18" />
+    <input
+      type="search"
+      placeholder="Buscar por nombre o correo"
+      [ngModel]="search()"
+      (ngModelChange)="onSearch($event)"
+      name="accountSearch"
+    />
+  </label>
+  <label class="select-wrap">
+    <lucide-icon name="filter" [size]="18" />
+    <select
+      [ngModel]="statusFilter()"
+      (ngModelChange)="onStatusChange($event)"
+      name="accountStatus"
+      aria-label="Filtrar por estado"
+    >
+      <option value="">Todos los estados</option>
+      <option value="active">Activas</option>
+      <option value="pending">Pendientes</option>
+      <option value="suspended">Suspendidas</option>
+      <option value="disabled">Desactivadas</option>
+    </select>
+  </label>
+</div>
+
+<div class="chips">
+  <button type="button" [class.active]="roleFilter() === 'all'" (click)="selectRole('')">
+    Todos los roles
+  </button>
+  @for (role of roles(); track role.id) {
+    <button
+      type="button"
+      [class.active]="roleFilter() === role.code"
+      (click)="selectRole(role.code)"
+    >
+      {{ roleName(role) }}
+    </button>
+  }
+</div>
+
+@if (actionError()) {
+  <p class="error banner" role="alert">
+    <lucide-icon name="circle-alert" [size]="16" /> {{ actionError() }}
+  </p>
+}
+
+@if (error()) {
+  <div class="info-alert">
+    <lucide-icon name="circle-alert" [size]="20" />
+    <div>
+      <h3>No pudimos cargar las cuentas</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Reintentar</button>
+    </div>
+  </div>
+} @else if (loading()) {
+  <div class="accounts-card">
+    @for (item of [1, 2, 3, 4]; track item) {
+      <div class="account-row" aria-hidden="true">
+        <span class="skeleton skeleton-avatar"></span>
+        <div class="account-main">
+          <span class="skeleton skeleton-line"></span>
+          <span class="skeleton skeleton-line short"></span>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (filtered().length === 0) {
+  <div class="empty">
+    <lucide-icon name="users" [size]="34" />
+    <h3>No encontramos cuentas</h3>
+    <p>Prueba con otro término de búsqueda o filtro.</p>
+  </div>
+} @else {
+  <div class="accounts-card">
+    @for (user of filtered(); track user.id) {
+      <div class="account-row" [class.inactive]="user.statusCode !== 'active'">
+        <span class="avatar">{{ initials(user) }}</span>
+        <div class="account-main">
+          <b>{{ user.displayName || 'Sin nombre' }}</b>
+          <small>{{ user.email }}</small>
+        </div>
+        <span class="account-dept">{{ roleLabel(user) }}</span>
+        <span class="badge">{{ roleLabel(user) }}</span>
+        <span class="status" [class.active]="user.statusCode === 'active'">
+          <i></i>{{ statusLabel(user.statusCode) }}
+        </span>
+        <div class="account-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Gestionar roles"
+            (click)="openRoles(user)"
+          >
+            <lucide-icon name="shield-check" [size]="17" />
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.aria-label]="user.statusCode === 'active' ? 'Suspender cuenta' : 'Activar cuenta'"
+            [disabled]="busyId() === user.id"
+            (click)="toggleStatus(user)"
+          >
+            <lucide-icon
+              [name]="user.statusCode === 'active' ? 'archive' : 'circle-check'"
+              [size]="17"
+            />
+          </button>
+          <button
+            type="button"
+            class="icon-btn danger"
+            aria-label="Eliminar cuenta"
+            [disabled]="busyId() === user.id"
+            (click)="remove(user)"
+          >
+            <lucide-icon name="trash-2" [size]="17" />
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (totalPages() > 1) {
+    <nav class="pagination" aria-label="Paginación de cuentas">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="page() <= 1"
+        (click)="goToPage(page() - 1)"
+      >
+        Anterior
+      </button>
+      <span class="pagination-info"
+        >Página {{ page() }} de {{ totalPages() }} · {{ total() }} cuentas</span
+      >
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="page() >= totalPages()"
+        (click)="goToPage(page() + 1)"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
+}
+
+@if (editing(); as user) {
+  <div class="modal-backdrop" role="presentation" (mousedown)="closeRoles()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Gestionar roles"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <div class="modal-head">
+        <h2>Roles y permisos</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closeRoles()">
+          <lucide-icon name="x" [size]="20" />
+        </button>
+      </div>
+
+      <p class="hint">
+        <strong>{{ user.displayName || user.email }}</strong
+        ><br />
+        {{ user.email }}
+      </p>
+
+      @if (actionError()) {
+        <p class="error banner" role="alert">
+          <lucide-icon name="circle-alert" [size]="15" /> {{ actionError() }}
+        </p>
+      }
+
+      <div class="role-list">
+        @for (role of editingRoles(); track role.id) {
+          <div class="role-row">
+            <div>
+              <b>{{ roleName(role) }}</b>
+              <small>{{ role.code }}</small>
+            </div>
+            <button
+              type="button"
+              class="text-link danger-text"
+              [disabled]="roleBusy()"
+              (click)="revokeRole(role)"
+            >
+              Quitar
+            </button>
+          </div>
+        } @empty {
+          <p class="hint">Este usuario no tiene roles asignados.</p>
+        }
+      </div>
+
+      @if (availableRole().length > 0) {
+        <div class="role-assign">
+          <label class="field">
+            <span>Asignar rol</span>
+            <select
+              [ngModel]="roleToAssign()"
+              (ngModelChange)="roleToAssign.set($event)"
+              name="roleToAssign"
+            >
+              <option value="">Selecciona un rol</option>
+              @for (role of availableRole(); track role.id) {
+                <option [value]="role.id">{{ roleName(role) }}</option>
+              }
+            </select>
+          </label>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!roleToAssign() || roleBusy()"
+            (click)="assignRole()"
+          >
+            <lucide-icon name="user-plus" [size]="17" />
+            {{ roleBusy() ? 'Guardando…' : 'Asignar' }}
+          </button>
+        </div>
+      }
+
+      <details class="permissions-panel">
+        <summary>Permisos disponibles ({{ permissions().length }})</summary>
+        <ul>
+          @for (permission of permissions(); track permission.id) {
+            <li>
+              <b>{{ permission.code }}</b>
+              <small>{{ permission.description }}</small>
+            </li>
+          }
+        </ul>
+      </details>
+    </div>
+  </div>
+}
