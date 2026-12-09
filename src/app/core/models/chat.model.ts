@@ -1,0 +1,41 @@
+export interface ChatAttachment {
+  url: string;
+  name?: string;
+  mimeType?: string;
+  size?: number;
+}
+
+export interface Conversation {
+  id: string;
+  type: string;
+  departmentId: string | null;
+  departmentName: string | null;
+  title: string | null;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  lastMessage: string | null;
+  lastMessageAt: string | null;
+  unread: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  senderUserId: string;
+  body: string;
+  attachments: ChatAttachment[];
+  createdAt: string;
+  editedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface StartConversationPayload {
+  departmentId: string;
+  title?: string;
+}
+
+export interface SendMessagePayload {
+  body: string;
+  attachments?: ChatAttachment[];
+}
