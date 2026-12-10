@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { BrandComponent } from '../../../shared/ui/brand/brand.component';
 import { IconsModule } from '../../../shared/ui/icons.module';
+import { CampusMapComponent } from './campus-map/campus-map.component';
 
 interface FaqItem {
   question: string;
@@ -11,7 +12,7 @@ interface FaqItem {
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, BrandComponent, IconsModule],
+  imports: [RouterLink, BrandComponent, IconsModule, CampusMapComponent],
   templateUrl: './landing.component.html',
 })
 export class LandingComponent {

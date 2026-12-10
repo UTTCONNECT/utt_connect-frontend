@@ -2366,3 +2366,223 @@ td {
     align-items: flex-start;
   }
 }
+
+/* ================= Croquis de la universidad ================= */
+
+.hero-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+.hero-map-link:hover {
+  text-decoration: underline;
+}
+
+.campus-section {
+  padding: 5rem 2rem;
+  background: linear-gradient(180deg, #f5f7f8 0%, #eef6f4 100%);
+  border-top: 1px solid var(--slate-200);
+  scroll-margin-top: 5.5rem;
+}
+.campus-layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.1rem;
+  align-items: start;
+}
+.campus-map-card {
+  background: white;
+  border: 1px solid var(--slate-200);
+  border-radius: 1.35rem;
+  padding: 0.7rem;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+.campus-canvas {
+  overflow-x: auto;
+  border-radius: 1rem;
+  background: #f6f5ef;
+  scrollbar-width: thin;
+}
+.campus-canvas svg {
+  display: block;
+  width: 100%;
+  min-width: 660px;
+  height: auto;
+  border-radius: 1rem;
+}
+.campus-hint {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  color: var(--slate-500);
+  font-size: 0.7rem;
+}
+.campus-detail {
+  position: sticky;
+  top: 5.75rem;
+  background: white;
+  border: 1px solid var(--slate-200);
+  border-radius: 1.35rem;
+  padding: 1.5rem;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+}
+.campus-badge {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: #f3e6ea;
+  color: var(--wine);
+  margin-bottom: 0.7rem;
+}
+.campus-detail h3 {
+  color: var(--wine);
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+}
+.campus-detail > p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--slate-700);
+  margin-bottom: 0;
+}
+.campus-select {
+  display: block;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--slate-100);
+}
+.campus-select > span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--slate-500);
+  margin-bottom: 0.35rem;
+}
+.campus-select select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--slate-300);
+  background: var(--slate-50);
+  color: var(--slate-900);
+  font-size: 0.82rem;
+}
+.campus-note {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--slate-200);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--slate-500);
+}
+
+/* Estilos del SVG del croquis */
+.campus-canvas .building {
+  cursor: pointer;
+  outline: none;
+}
+.campus-canvas .building .roof {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  filter: url(#campusShadow);
+  transition:
+    stroke 0.18s ease,
+    stroke-width 0.18s ease,
+    fill 0.18s ease;
+}
+.campus-canvas .building:hover .roof,
+.campus-canvas .building:focus-visible .roof,
+.campus-canvas .building.is-active .roof {
+  stroke: var(--wine);
+  stroke-width: 6.5;
+}
+.campus-canvas .building.is-active .roof {
+  fill: #f4e9ed;
+}
+.campus-canvas .building .name {
+  font:
+    700 16px 'Inter',
+    sans-serif;
+  fill: #24312b;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.campus-canvas .building .subname {
+  font:
+    600 14px 'Inter',
+    sans-serif;
+  fill: #3d4d45;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.campus-canvas .building .name-on-green {
+  fill: #184737;
+}
+.campus-canvas .building .name-small {
+  font-size: 14px;
+}
+.campus-canvas .building .subname-small {
+  font-size: 13px;
+}
+.campus-canvas .tiny {
+  font:
+    700 12px 'Inter',
+    sans-serif;
+  fill: #53615a;
+  letter-spacing: 0.8px;
+}
+.campus-canvas .small {
+  font:
+    500 14px 'Inter',
+    sans-serif;
+  fill: #53615a;
+}
+.campus-canvas .road-label {
+  font:
+    700 13px 'Inter',
+    sans-serif;
+  fill: #6c7570;
+  letter-spacing: 1.2px;
+}
+
+@media (max-width: 980px) {
+  .campus-layout {
+    grid-template-columns: 1fr;
+  }
+  .campus-detail {
+    position: static;
+  }
+}
+
+@media (max-width: 700px) {
+  .campus-section {
+    padding: 4rem 1.25rem;
+  }
+  .campus-map-card {
+    padding: 0.5rem;
+    border-radius: 1.1rem;
+  }
+  .campus-canvas svg {
+    min-width: 640px;
+  }
+  .campus-hint {
+    display: flex;
+  }
+  .campus-detail {
+    padding: 1.2rem;
+    border-radius: 1.1rem;
+  }
+}

@@ -1,0 +1,611 @@
+<section class="campus-section" id="croquis">
+  <div class="section-heading">
+    <span class="eyebrow">
+      <lucide-icon name="map" [size]="15" />
+      Explora el campus
+    </span>
+    <h2>Croquis de la universidad</h2>
+    <p>Ubica edificios, talleres y áreas de la UTT. Toca cualquier edificio para conocer más.</p>
+  </div>
+
+  <div class="campus-layout">
+    <div class="campus-map-card">
+      <div class="campus-canvas">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 1400 1130"
+          role="img"
+          aria-labelledby="campus-map-title campus-map-desc"
+        >
+          <title id="campus-map-title">
+            Croquis ilustrado de la Universidad Tecnológica de Torreón
+          </title>
+          <desc id="campus-map-desc">
+            Mapa interactivo del campus UTT basado en la distribución de edificios docentes,
+            talleres pesados, Rectoría, Vinculación, CADI, Poliforum, Biblioteca, Cafetería y cancha
+            deportiva.
+          </desc>
+
+          <defs>
+            <pattern id="campusGrass" width="28" height="28" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="8" r="1.7" fill="#b8d8a8" />
+              <circle cx="20" cy="20" r="1.4" fill="#b8d8a8" />
+            </pattern>
+            <filter id="campusShadow" x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow
+                dx="0"
+                dy="5"
+                stdDeviation="5"
+                flood-color="#24332d"
+                flood-opacity=".14"
+              />
+            </filter>
+          </defs>
+
+          <!-- Fondo general y área del campus -->
+          <rect width="1400" height="1130" fill="#f6f5ef" />
+          <rect
+            x="24"
+            y="24"
+            width="1352"
+            height="1082"
+            rx="28"
+            fill="#e7efdf"
+            stroke="#d3dfcc"
+            stroke-width="2.5"
+          />
+          <rect
+            x="24"
+            y="24"
+            width="1352"
+            height="1082"
+            rx="28"
+            fill="url(#campusGrass)"
+            opacity=".6"
+          />
+
+          <!-- Zonas perimetrales diferenciadas -->
+          <path d="M980 215 H1376 V615 L1255 1106 H1376 V215 Z" fill="#dfead6" opacity=".55" />
+
+          <!-- Vialidades (Calle Norte, Circuito Oeste y Carretera Universidad) -->
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Calle superior -->
+            <path d="M195 34 H1355 Q1375 34 1375 60 V215" stroke="#d2d4cf" stroke-width="26" />
+            <path
+              d="M195 34 H1355 Q1375 34 1375 60 V215"
+              stroke="#f7f7f2"
+              stroke-width="2.5"
+              stroke-dasharray="14 14"
+            />
+
+            <!-- Vialidad derecha (Universidad) -->
+            <path d="M1382 210 L1212 1108" stroke="#cfd1cc" stroke-width="38" />
+            <path
+              d="M1382 210 L1212 1108"
+              stroke="#ffffff"
+              stroke-width="3"
+              stroke-dasharray="18 16"
+            />
+
+            <!-- Circuito / Retorno vehicular izquierdo -->
+            <path
+              d="M48 235 Q42 215 70 215 L125 225 Q148 230 154 260 L195 480 Q202 522 162 532 L112 538 Q80 540 72 505 L36 285 Q32 250 48 235 Z"
+              stroke="#d2d4cf"
+              stroke-width="22"
+            />
+            <path
+              d="M48 235 Q42 215 70 215 L125 225 Q148 230 154 260 L195 480 Q202 522 162 532 L112 538 Q80 540 72 505 L36 285 Q32 250 48 235 Z"
+              stroke="#f7f7f2"
+              stroke-width="2"
+              stroke-dasharray="12 12"
+            />
+          </g>
+          <text transform="translate(1284 995) rotate(-79)" class="road-label" text-anchor="middle">
+            UNIVERSIDAD →
+          </text>
+
+          <!-- Andadores peatonales (fieles a las rutas punteadas del campus) -->
+          <g
+            fill="none"
+            stroke="#cbbda6"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-dasharray="10 8"
+            opacity=".88"
+          >
+            <!-- Red superior (Pesado 1, Pesado 3, Docente D) -->
+            <path d="M115 55 V215 H1365" />
+            <path d="M165 175 H435 V215" />
+            <path d="M445 215 L575 108 H780 V215" />
+            <path d="M625 148 V215 M725 148 V215" />
+
+            <!-- Red zona Docentes A/B y Pesado 2 -->
+            <path d="M210 215 V580 H105" />
+            <path d="M210 250 H530 M210 355 H530 M210 532 H795" />
+            <path d="M315 532 V598 M430 532 V598" />
+
+            <!-- Eje peatonal central norte-sur (de Pesado 3 hasta Edificio Sur) -->
+            <path d="M530 215 V1005 H578" />
+
+            <!-- Red central Vinculación, Rectoría, Biblioteca y Plaza -->
+            <path d="M795 215 V565" />
+            <path d="M530 305 H598 M760 305 H825" />
+            <path d="M530 422 H1045" />
+            <path d="M1045 215 V532 H795" />
+            <!-- Caminos diagonales y curvos de la plaza entre Rectoría y Biblioteca -->
+            <path d="M795 422 L945 532" />
+            <path d="M1015 395 L805 532" />
+            <path d="M845 455 Q955 430 1005 532" />
+
+            <!-- Red zona derecha (Docente C, CADI, Cafetería, Pesado 4) -->
+            <path d="M1045 395 L1215 385 L1245 435" />
+            <path d="M908 605 H960" />
+            <path d="M935 605 L995 705 H1065 L1020 890" />
+            <path d="M1045 775 H1145 M1030 855 H1130" />
+          </g>
+
+          <!-- Vegetación / Árboles del campus -->
+          <g fill="#7da874" opacity=".82">
+            <!-- Zona Pesado 1 y 3 -->
+            <circle cx="95" cy="95" r="10" />
+            <circle cx="95" cy="145" r="10" />
+            <circle cx="155" cy="185" r="11" />
+            <circle cx="255" cy="185" r="11" />
+            <circle cx="325" cy="175" r="11" />
+            <circle cx="515" cy="75" r="10" />
+            <circle cx="562" cy="135" r="10" />
+            <circle cx="555" cy="180" r="11" />
+            <circle cx="585" cy="192" r="10" />
+            <circle cx="675" cy="172" r="11" />
+            <circle cx="702" cy="195" r="10" />
+            <circle cx="775" cy="175" r="11" />
+            <circle cx="815" cy="65" r="10" />
+            <circle cx="815" cy="155" r="10" />
+            <!-- Entre Docentes A/B y Vinculación -->
+            <circle cx="235" cy="235" r="10" />
+            <circle cx="295" cy="235" r="10" />
+            <circle cx="372" cy="235" r="10" />
+            <circle cx="505" cy="240" r="10" />
+            <circle cx="505" cy="272" r="10" />
+            <circle cx="505" cy="302" r="10" />
+            <circle cx="505" cy="332" r="10" />
+            <circle cx="250" cy="370" r="10" />
+            <circle cx="372" cy="372" r="10" />
+            <circle cx="505" cy="465" r="10" />
+            <!-- Zona central y Rectoría -->
+            <circle cx="810" cy="262" r="10" />
+            <circle cx="810" cy="308" r="10" />
+            <circle cx="810" cy="352" r="10" />
+            <circle cx="1012" cy="262" r="10" />
+            <circle cx="1012" cy="308" r="10" />
+            <circle cx="1012" cy="352" r="10" />
+            <circle cx="1012" cy="395" r="10" />
+            <circle cx="555" cy="445" r="10" />
+            <circle cx="585" cy="435" r="10" />
+            <circle cx="615" cy="455" r="10" />
+            <circle cx="685" cy="448" r="10" />
+            <circle cx="715" cy="472" r="10" />
+            <circle cx="775" cy="415" r="10" />
+            <circle cx="775" cy="445" r="10" />
+            <circle cx="1018" cy="465" r="10" />
+            <circle cx="992" cy="495" r="10" />
+            <circle cx="972" cy="512" r="10" />
+            <!-- Zona sur y derecha -->
+            <circle cx="1310" cy="212" r="11" />
+            <circle cx="1185" cy="368" r="10" />
+            <circle cx="228" cy="655" r="11" />
+            <circle cx="778" cy="692" r="11" />
+            <circle cx="945" cy="635" r="10" />
+            <circle cx="1058" cy="872" r="11" />
+          </g>
+
+          <!-- ================= EDIFICIOS INTERACTIVOS ================= -->
+
+          <!-- 1. Pesado 1 -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Pesado 1"
+            [attr.aria-pressed]="isActive('Pesado 1')"
+            [class.is-active]="isActive('Pesado 1')"
+            (click)="select('Pesado 1')"
+            (keydown)="onKey($event, 'Pesado 1')"
+          >
+            <rect class="roof" x="165" y="75" width="270" height="82" rx="10" fill="#d9d6cc" />
+            <rect x="177" y="85" width="246" height="62" rx="6" fill="#c7c3b7" opacity=".45" />
+            <text x="300" y="122" class="name">Pesado 1</text>
+          </g>
+
+          <!-- 2. Pesado 3 -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Pesado 3"
+            [attr.aria-pressed]="isActive('Pesado 3')"
+            [class.is-active]="isActive('Pesado 3')"
+            (click)="select('Pesado 3')"
+            (keydown)="onKey($event, 'Pesado 3')"
+          >
+            <rect class="roof" x="575" y="70" width="205" height="76" rx="10" fill="#d9d6cc" />
+            <rect x="587" y="80" width="181" height="56" rx="6" fill="#c7c3b7" opacity=".45" />
+            <text x="677" y="114" class="name">Pesado 3</text>
+          </g>
+
+          <!-- 3. Edificio Docente D -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Edificio Docente D"
+            [attr.aria-pressed]="isActive('Edificio Docente D')"
+            [class.is-active]="isActive('Edificio Docente D')"
+            (click)="select('Edificio Docente D')"
+            (keydown)="onKey($event, 'Edificio Docente D')"
+          >
+            <rect class="roof" x="1120" y="78" width="198" height="80" rx="10" fill="#9bb8b1" />
+            <text x="1219" y="112" class="name">Edificio</text>
+            <text x="1219" y="133" class="subname">Docente D</text>
+          </g>
+
+          <!-- 4. Edificio Docente A -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Edificio Docente A"
+            [attr.aria-pressed]="isActive('Edificio Docente A')"
+            [class.is-active]="isActive('Edificio Docente A')"
+            (click)="select('Edificio Docente A')"
+            (keydown)="onKey($event, 'Edificio Docente A')"
+          >
+            <rect class="roof" x="265" y="260" width="205" height="90" rx="10" fill="#9bb8b1" />
+            <text x="367" y="299" class="name">Edificio</text>
+            <text x="367" y="321" class="subname">Docente A</text>
+          </g>
+
+          <!-- 5. Edificio Docente B -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Edificio Docente B"
+            [attr.aria-pressed]="isActive('Edificio Docente B')"
+            [class.is-active]="isActive('Edificio Docente B')"
+            (click)="select('Edificio Docente B')"
+            (keydown)="onKey($event, 'Edificio Docente B')"
+          >
+            <rect class="roof" x="265" y="395" width="205" height="90" rx="10" fill="#8eaaa2" />
+            <text x="367" y="434" class="name">Edificio</text>
+            <text x="367" y="456" class="subname">Docente B</text>
+          </g>
+
+          <!-- 6. Vinculación -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Vinculación"
+            [attr.aria-pressed]="isActive('Vinculación')"
+            [class.is-active]="isActive('Vinculación')"
+            (click)="select('Vinculación')"
+            (keydown)="onKey($event, 'Vinculación')"
+          >
+            <rect class="roof" x="598" y="258" width="162" height="142" rx="12" fill="#b5c8bd" />
+            <rect x="614" y="274" width="130" height="110" rx="6" fill="#9fb7aa" opacity=".4" />
+            <text x="679" y="335" class="name">Vinculación</text>
+          </g>
+
+          <!-- 7. Rectoría (con patio central fiel al mapa) -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Rectoría"
+            [attr.aria-pressed]="isActive('Rectoría')"
+            [class.is-active]="isActive('Rectoría')"
+            (click)="select('Rectoría')"
+            (keydown)="onKey($event, 'Rectoría')"
+          >
+            <rect class="roof" x="825" y="250" width="170" height="144" rx="12" fill="#e6dfd3" />
+            <!-- Patio interior -->
+            <rect
+              x="857"
+              y="280"
+              width="106"
+              height="84"
+              rx="6"
+              fill="#eef3e8"
+              stroke="#cfc6b6"
+              stroke-width="2"
+            />
+            <text x="910" y="327" class="name">Rectoría</text>
+          </g>
+
+          <!-- 8. Edificio Docente C -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Edificio Docente C"
+            [attr.aria-pressed]="isActive('Edificio Docente C')"
+            [class.is-active]="isActive('Edificio Docente C')"
+            (click)="select('Edificio Docente C')"
+            (keydown)="onKey($event, 'Edificio Docente C')"
+          >
+            <rect class="roof" x="1122" y="250" width="198" height="80" rx="10" fill="#9bb8b1" />
+            <text x="1221" y="284" class="name">Edificio</text>
+            <text x="1221" y="305" class="subname">Docente C</text>
+          </g>
+
+          <!-- 9. CADI (polígono escalonado fiel a la silueta) -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="CADI"
+            [attr.aria-pressed]="isActive('CADI')"
+            [class.is-active]="isActive('CADI')"
+            (click)="select('CADI')"
+            (keydown)="onKey($event, 'CADI')"
+          >
+            <polygon
+              class="roof"
+              points="1128,455 1222,434 1228,448 1255,442 1262,462 1312,455 1296,548 1192,536 1096,536 1096,496 1138,496"
+              fill="#c7c1d6"
+            />
+            <text x="1214" y="497" class="name">CADI</text>
+          </g>
+
+          <!-- 10. Pesado 2 -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Pesado 2"
+            [attr.aria-pressed]="isActive('Pesado 2')"
+            [class.is-active]="isActive('Pesado 2')"
+            (click)="select('Pesado 2')"
+            (keydown)="onKey($event, 'Pesado 2')"
+          >
+            <path class="roof" d="M270 598 H470 V672 H270 V658 H245 V615 H270 Z" fill="#d9d6cc" />
+            <text x="368" y="641" class="name">Pesado 2</text>
+          </g>
+
+          <!-- 11. Poliforum (cancha techada con gradas alrededor) -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Poliforum"
+            [attr.aria-pressed]="isActive('Poliforum')"
+            [class.is-active]="isActive('Poliforum')"
+            (click)="select('Poliforum')"
+            (keydown)="onKey($event, 'Poliforum')"
+          >
+            <rect class="roof" x="550" y="548" width="148" height="132" rx="12" fill="#78d4b2" />
+            <!-- Gradas perimetrales y cancha interior -->
+            <rect
+              x="560"
+              y="558"
+              width="128"
+              height="112"
+              rx="7"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="1.8"
+              opacity=".65"
+            />
+            <rect
+              x="572"
+              y="568"
+              width="104"
+              height="92"
+              rx="5"
+              fill="#5ec49f"
+              stroke="#ffffff"
+              stroke-width="1.8"
+              opacity=".75"
+            />
+            <line
+              x1="572"
+              y1="614"
+              x2="676"
+              y2="614"
+              stroke="#ffffff"
+              stroke-width="1.5"
+              opacity=".65"
+            />
+            <circle
+              cx="624"
+              cy="614"
+              r="12"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="1.5"
+              opacity=".65"
+            />
+            <text x="624" y="619" class="name name-on-green">Poliforum</text>
+          </g>
+
+          <!-- 12. Biblioteca -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Biblioteca"
+            [attr.aria-pressed]="isActive('Biblioteca')"
+            [class.is-active]="isActive('Biblioteca')"
+            (click)="select('Biblioteca')"
+            (keydown)="onKey($event, 'Biblioteca')"
+          >
+            <rect class="roof" x="745" y="565" width="162" height="94" rx="14" fill="#b5c6b4" />
+            <rect x="760" y="579" width="132" height="66" rx="7" fill="#9fb59e" opacity=".4" />
+            <text x="826" y="618" class="name">Biblioteca</text>
+          </g>
+
+          <!-- 13. Cafetería -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Cafetería"
+            [attr.aria-pressed]="isActive('Cafetería')"
+            [class.is-active]="isActive('Cafetería')"
+            (click)="select('Cafetería')"
+            (keydown)="onKey($event, 'Cafetería')"
+          >
+            <rect class="roof" x="960" y="558" width="112" height="52" rx="10" fill="#e6cfa8" />
+            <!-- Ícono de taza -->
+            <g transform="translate(1004 571)" fill="#8a5624">
+              <rect x="2" y="4" width="18" height="14" rx="3" />
+              <path
+                d="M20 7 H23 A3 3 0 0 1 23 14 H20"
+                fill="none"
+                stroke="#8a5624"
+                stroke-width="2.4"
+              />
+              <rect x="0" y="20" width="22" height="2.6" rx="1.3" />
+            </g>
+            <text x="1016" y="627" class="subname subname-small">Cafetería</text>
+          </g>
+
+          <!-- 14. Pesado 4 (orientado en ángulo paralelo a Calle Universidad) -->
+          <g
+            class="building"
+            transform="translate(1182 782) rotate(13)"
+            tabindex="0"
+            role="button"
+            aria-label="Pesado 4"
+            [attr.aria-pressed]="isActive('Pesado 4')"
+            [class.is-active]="isActive('Pesado 4')"
+            (click)="select('Pesado 4')"
+            (keydown)="onKey($event, 'Pesado 4')"
+          >
+            <path
+              class="roof"
+              d="M-36 -84 H36 V-68 H46 V68 H36 V84 H-36 V68 H-46 V-68 H-36 Z"
+              fill="#d9d6cc"
+            />
+            <text x="0" y="-3" class="name">Pesado</text>
+            <text x="0" y="18" class="subname">4</text>
+          </g>
+
+          <!-- 15. Gimnasio / Edificio Sur -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Gimnasio o Edificio Sur"
+            [attr.aria-pressed]="isActive('Gimnasio / Edificio Sur')"
+            [class.is-active]="isActive('Gimnasio / Edificio Sur')"
+            (click)="select('Gimnasio / Edificio Sur')"
+            (keydown)="onKey($event, 'Gimnasio / Edificio Sur')"
+          >
+            <rect class="roof" x="578" y="948" width="186" height="112" rx="12" fill="#c9d4c5" />
+            <text x="671" y="999" class="name">Edificio Sur</text>
+            <text x="671" y="1020" class="subname">Campus UTT</text>
+          </g>
+
+          <!-- 16. Cancha Deportiva -->
+          <g
+            class="building"
+            tabindex="0"
+            role="button"
+            aria-label="Cancha Deportiva"
+            [attr.aria-pressed]="isActive('Cancha Deportiva')"
+            [class.is-active]="isActive('Cancha Deportiva')"
+            (click)="select('Cancha Deportiva')"
+            (keydown)="onKey($event, 'Cancha Deportiva')"
+          >
+            <rect class="roof" x="822" y="912" width="122" height="156" rx="10" fill="#78d4b2" />
+            <rect
+              x="833"
+              y="923"
+              width="100"
+              height="134"
+              rx="4"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2"
+              opacity=".75"
+            />
+            <line
+              x1="833"
+              y1="990"
+              x2="933"
+              y2="990"
+              stroke="#ffffff"
+              stroke-width="2"
+              opacity=".75"
+            />
+            <circle
+              cx="883"
+              cy="990"
+              r="14"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2"
+              opacity=".75"
+            />
+            <text x="883" y="984" class="name name-on-green name-small">Cancha</text>
+            <text x="883" y="1003" class="subname name-on-green subname-small">Deportiva</text>
+          </g>
+
+          <!-- Rosa de los vientos (Norte) -->
+          <g transform="translate(1315 62)">
+            <circle cx="16" cy="24" r="24" fill="#fff" opacity=".88" />
+            <path d="M16 4 L26 34 L16 27 L6 34 Z" fill="#7b2342" />
+            <text x="16" y="45" class="tiny" text-anchor="middle">N</text>
+          </g>
+
+          <!-- Leyenda inferior -->
+          <g transform="translate(46 1068)">
+            <rect x="0" y="0" width="510" height="28" rx="9" fill="#ffffff" opacity=".9" />
+            <circle cx="18" cy="14" r="6" fill="#9bb8b1" />
+            <text x="30" y="18" class="tiny">DOCENCIA</text>
+            <circle cx="122" cy="14" r="6" fill="#d9d6cc" />
+            <text x="134" y="18" class="tiny">PESADOS</text>
+            <circle cx="222" cy="14" r="6" fill="#e6dfd3" />
+            <text x="234" y="18" class="tiny">ADMIN / SERVICIOS</text>
+            <circle cx="395" cy="14" r="6" fill="#78d4b2" />
+            <text x="407" y="18" class="tiny">DEPORTES</text>
+          </g>
+        </svg>
+      </div>
+
+      <p class="campus-hint">
+        <lucide-icon name="arrow-left" [size]="14" />
+        Desliza el croquis para recorrer todo el campus
+      </p>
+    </div>
+
+    <aside class="campus-detail" aria-live="polite">
+      <span class="campus-badge">{{ selected()?.category ?? 'Campus UTT' }}</span>
+      <h3>{{ selected()?.name ?? 'Explora el campus' }}</h3>
+      <p>
+        {{
+          selected()?.info ??
+            'Selecciona cualquier edificio, taller o área en el mapa para consultar su ubicación y descripción.'
+        }}
+      </p>
+
+      <label class="campus-select">
+        <span>Ir directamente a</span>
+        <select [value]="selected()?.name ?? ''" (change)="onSelectChange($event)">
+          <option value="">— Selecciona un edificio —</option>
+          @for (building of buildings; track building.name) {
+            <option [value]="building.name">{{ building.name }}</option>
+          }
+        </select>
+      </label>
+
+      <p class="campus-note">
+        Croquis esquemático de la Universidad Tecnológica de Torreón, basado en la distribución
+        espacial del campus.
+      </p>
+    </aside>
+  </div>
+</section>
