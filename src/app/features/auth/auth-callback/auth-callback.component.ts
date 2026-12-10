@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -33,7 +33,10 @@ export class AuthCallbackComponent implements OnInit {
   readonly error = signal('');
   readonly email = signal('');
   readonly manualToken = signal('');
+  readonly needsEmail = signal(false);
 
+  private oobCode = '';
+  private apiKey = '';
   private returnUrl = '/muro';
 
   ngOnInit(): void {
@@ -48,12 +51,12 @@ export class AuthCallbackComponent implements OnInit {
     }
 
     const email = params.get('email') ?? flow?.email ?? '';
-    const oobCode = params.get('oobCode');
-    const apiKey = params.get('apiKey') ?? environment.firebaseApiKey;
+    this.oobCode = params.get('oobCode') ?? '';
+    this.apiKey = params.get('apiKey') ?? environment.firebaseApiKey;
 
     this.email.set(email);
 
-    if (!oobCode || !apiKey || !email) {
+    if (!this.oobCode || !this.apiKey) {
       this.working.set(false);
       this.error.set(
         'El enlace de acceso está incompleto o expiró. Solicita uno nuevo desde el inicio de sesión.',
@@ -61,7 +64,25 @@ export class AuthCallbackComponent implements OnInit {
       return;
     }
 
-    this.exchangeFirebaseLink(email, oobCode, apiKey);
+    if (!email) {
+      this.working.set(false);
+      this.needsEmail.set(true);
+      this.error.set('Confirma tu correo para completar el acceso.');
+      return;
+    }
+
+    this.exchangeFirebaseLink(email, this.oobCode, this.apiKey);
+  }
+
+  submitEmail(): void {
+    const email = this.email().trim().toLowerCase();
+    if (!email) {
+      this.error.set('Escribe el correo con el que solicitaste el enlace.');
+      return;
+    }
+    this.error.set('');
+    this.needsEmail.set(false);
+    this.exchangeFirebaseLink(email, this.oobCode, this.apiKey);
   }
 
   submitManualToken(): void {
@@ -76,6 +97,7 @@ export class AuthCallbackComponent implements OnInit {
   }
 
   private exchangeFirebaseLink(email: string, oobCode: string, apiKey: string): void {
+    this.working.set(true);
     const url = `${environment.firebaseApiUrl}/accounts:signInWithEmailLink?key=${encodeURIComponent(
       apiKey,
     )}`;

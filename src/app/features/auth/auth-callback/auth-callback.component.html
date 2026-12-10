@@ -1,4 +1,4 @@
-<div class="auth-page">
+﻿<div class="auth-page">
   <a class="back-link" routerLink="/"> <lucide-icon name="arrow-left" [size]="18" /> Volver </a>
   <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
     <app-brand />
@@ -26,6 +26,22 @@
         <p class="hint">
           Correo del enlace: <strong>{{ email() }}</strong>
         </p>
+      }
+
+      @if (needsEmail()) {
+        <label class="field" style="width:100%;text-align:left;">
+          <span>Correo con el que pediste el enlace</span>
+          <input
+            type="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            placeholder="nombre@utt.edu.mx"
+            autocomplete="email"
+          />
+        </label>
+        <button type="button" class="btn btn-primary wide" (click)="submitEmail()">
+          Continuar
+        </button>
       }
 
       <div class="auth-status-actions">
