@@ -7,8 +7,12 @@ describe('institutionalEmailValidator', () => {
     expect(institutionalEmailValidator(new FormControl('docente@uttcampus.edu.mx'))).toBeNull();
   });
 
+  it('acepta correos @gmail.com', () => {
+    expect(institutionalEmailValidator(new FormControl('alumno@gmail.com'))).toBeNull();
+  });
+
   it('rechaza correos de otros dominios', () => {
-    expect(institutionalEmailValidator(new FormControl('alumno@gmail.com'))).toEqual({
+    expect(institutionalEmailValidator(new FormControl('alumno@hotmail.com'))).toEqual({
       institutionalEmail: true,
     });
   });
