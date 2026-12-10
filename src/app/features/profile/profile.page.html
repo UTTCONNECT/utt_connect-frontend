@@ -1,0 +1,276 @@
+<section class="profile-section">
+  <div class="container-page">
+    <header class="page-head">
+      <span class="eyebrow">Mi cuenta</span>
+      <h1 class="section-title">Tu perfil institucional</h1>
+      <p class="lead">
+        Administra tu identidad dentro de UTT Connect y revisa los accesos asociados a tu correo
+        institucional.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="profile-grid" aria-busy="true" aria-label="Cargando perfil">
+        <div class="profile-main">
+          <div class="card profile-hero">
+            <span class="skeleton skeleton-avatar"></span>
+            <div class="skeleton-lines">
+              <span class="skeleton skeleton-line skeleton-line--sm"></span>
+              <span class="skeleton skeleton-line skeleton-line--lg"></span>
+              <span class="skeleton skeleton-line"></span>
+            </div>
+          </div>
+          <div class="card card-body skeleton-panel"></div>
+          <div class="card card-body skeleton-panel skeleton-panel--short"></div>
+        </div>
+        <div class="profile-side">
+          <div class="card card-body skeleton-panel skeleton-panel--short"></div>
+          <div class="card card-body skeleton-panel skeleton-panel--short"></div>
+        </div>
+      </div>
+    } @else if (loadError()) {
+      <div class="load-error card card-body">
+        <div class="alert" data-tone="error" role="alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+            <path
+              d="M12 8v4m0 3.5v.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>{{ loadError() }}</span>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="loadProfile()">Reintentar</button>
+      </div>
+    } @else {
+      <div class="profile-grid">
+        <div class="profile-main">
+          <section class="card profile-hero" aria-labelledby="profile-name">
+            <app-avatar size="lg" [name]="displayName()" [email]="email()" />
+            <div class="identity">
+              <span class="badge" [attr.data-tone]="status().tone">{{ status().label }}</span>
+              <h2 id="profile-name">{{ displayName() }}</h2>
+              <p class="identity-email">
+                {{ email() }}
+                @if (emailVerified()) {
+                  <span class="verified">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="m5 13 4 4L19 7"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    Verificado
+                  </span>
+                }
+              </p>
+              <p class="identity-note">{{ status().description }}</p>
+            </div>
+          </section>
+
+          <section class="card card-body form-card" aria-labelledby="personal-data-title">
+            <div class="card-head">
+              <h2 id="personal-data-title">Datos personales</h2>
+              <p>El correo institucional no se puede cambiar desde aquí.</p>
+            </div>
+
+            <form class="profile-form" (submit)="save($event)" novalidate>
+              <div class="field">
+                <label class="label" for="display-name">Nombre completo</label>
+                <input
+                  id="display-name"
+                  class="input"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="160"
+                  [formControl]="nameControl"
+                  [attr.aria-invalid]="showNameError ? 'true' : null"
+                  [attr.aria-describedby]="
+                    showNameError ? 'display-name-error' : 'display-name-hint'
+                  "
+                />
+                @if (showNameError) {
+                  <p id="display-name-error" class="field-error">
+                    {{ nameErrorMessage }}
+                  </p>
+                } @else {
+                  <p id="display-name-hint" class="hint">
+                    Así te verá la comunidad. Puedes cambiarlo cuando quieras.
+                  </p>
+                }
+              </div>
+
+              <div class="field">
+                <label class="label" for="profile-email">Correo institucional</label>
+                <input
+                  id="profile-email"
+                  class="input input-readonly"
+                  type="email"
+                  [value]="email()"
+                  readonly
+                  aria-describedby="profile-email-hint"
+                />
+                <p id="profile-email-hint" class="hint">
+                  Vinculado a tu identidad verificada con Firebase.
+                </p>
+              </div>
+
+              @if (saveError()) {
+                <div class="alert" data-tone="error" role="alert">
+                  <span>{{ saveError() }}</span>
+                </div>
+              }
+
+              @if (saveSuccess()) {
+                <div class="alert" data-tone="success" role="status">
+                  <span>{{ saveSuccess() }}</span>
+                </div>
+              }
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="!canSave">
+                  @if (saving()) {
+                    <span class="spinner" aria-hidden="true"></span>
+                    Guardando…
+                  } @else {
+                    Guardar cambios
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  [disabled]="saving() || !nameControl.dirty"
+                  (click)="resetName()"
+                >
+                  Descartar
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card card-body" aria-labelledby="account-activity-title">
+            <div class="card-head">
+              <h2 id="account-activity-title">Actividad de la cuenta</h2>
+              <p>Fechas registradas por la plataforma.</p>
+            </div>
+
+            <dl class="meta-grid">
+              <div>
+                <dt>Miembro desde</dt>
+                <dd>{{ memberSince() }}</dd>
+              </div>
+              <div>
+                <dt>Último acceso</dt>
+                <dd>{{ lastLogin() }}</dd>
+              </div>
+              <div>
+                <dt>Correo verificado</dt>
+                <dd>{{ verifiedAt() }}</dd>
+              </div>
+              <div>
+                <dt>Estado de la cuenta</dt>
+                <dd>{{ status().label }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <aside class="profile-side">
+          <section class="card card-body" aria-labelledby="roles-title">
+            <div class="card-head card-head--compact">
+              <h2 id="roles-title">Roles</h2>
+              <p>Lo que puedes hacer en la comunidad.</p>
+            </div>
+
+            @if (roleLabels().length > 0) {
+              <ul class="chip-list">
+                @for (role of roleLabels(); track role) {
+                  <li class="chip chip-primary">{{ role }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="empty-note">Aún no tienes roles asignados.</p>
+            }
+          </section>
+
+          <section class="card card-body" aria-labelledby="permissions-title">
+            <div class="card-head card-head--compact">
+              <h2 id="permissions-title">Permisos</h2>
+              <p>Acciones habilitadas para tu cuenta.</p>
+            </div>
+
+            @if (permissionLabels().length > 0) {
+              <details class="permissions">
+                <summary>
+                  {{ permissionLabels().length }} permisos asignados
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="m6 9 6 6 6-6"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </summary>
+                <ul>
+                  @for (permission of permissionLabels(); track permission) {
+                    <li>{{ permission }}</li>
+                  }
+                </ul>
+              </details>
+            } @else {
+              <p class="empty-note">Sin permisos adicionales por ahora.</p>
+            }
+          </section>
+
+          <section class="card card-body security-card" aria-labelledby="security-title">
+            <span class="security-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6l-7-3Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="m9 12 2 2 4-4"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h2 id="security-title">Sesiones y seguridad</h2>
+            <p>
+              Tu cuenta permite hasta <strong>2 sesiones activas</strong>. Si abres una tercera, el
+              sistema la rechazará para proteger tu identidad.
+            </p>
+            <p class="security-note">
+              Cerrar sesión aquí revoca este dispositivo y vuelve a la pantalla de acceso.
+            </p>
+            <button
+              type="button"
+              class="btn btn-danger btn-block"
+              [disabled]="loggingOut()"
+              (click)="logout()"
+            >
+              @if (loggingOut()) {
+                <span class="spinner" aria-hidden="true"></span>
+                Cerrando sesión…
+              } @else {
+                Cerrar sesión
+              }
+            </button>
+          </section>
+        </aside>
+      </div>
+    }
+  </div>
+</section>
