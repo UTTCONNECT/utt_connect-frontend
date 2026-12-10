@@ -57,7 +57,12 @@ export class ProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadMyPosts();
+    if (this.auth.hasPermission('avisos.crear') && !this.auth.isAdmin()) {
+      this.loadMyPosts();
+      return;
+    }
+
+    this.postsLoading.set(false);
   }
 
   save(): void {
