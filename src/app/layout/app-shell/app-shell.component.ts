@@ -47,6 +47,7 @@ export class AppShellComponent {
       return [
         { path: '/muro', label: 'Avisos', icon: 'layout-dashboard', exact: true },
         { path: '/mensajes', label: 'Mensajes', icon: 'message-circle', exact: false },
+        { path: '/departamentos', label: 'Directorio', icon: 'building-2', exact: false },
         { path: '/perfil', label: 'Mi perfil', icon: 'user-cog', exact: false },
       ];
     }
@@ -54,6 +55,7 @@ export class AppShellComponent {
     return [
       { path: '/muro', label: 'Avisos', icon: 'layout-dashboard', exact: true },
       { path: '/mensajes', label: 'Mensajes', icon: 'message-circle', exact: false },
+      { path: '/departamentos', label: 'Directorio', icon: 'building-2', exact: false },
     ];
   });
 

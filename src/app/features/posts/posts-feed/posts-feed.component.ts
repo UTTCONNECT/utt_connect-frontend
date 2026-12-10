@@ -50,13 +50,11 @@ export class PostsFeedComponent implements OnInit, OnDestroy {
   readonly actionError = signal('');
   readonly contacting = signal<string | null>(null);
 
-  readonly canPublish = computed(() => this.auth.hasPermission('avisos.crear'));
+  readonly canPublish = computed(() => !this.auth.isAdmin() && this.auth.hasPermission('avisos.crear'));
   readonly canManage = computed(
-    () => this.auth.hasPermission('avisos.crear') || this.auth.hasPermission('avisos.moderar'),
+    () => !this.auth.isAdmin() && (this.auth.hasPermission('avisos.crear') || this.auth.hasPermission('avisos.moderar')),
   );
-  readonly canContact = computed(
-    () => this.auth.hasPermission('chat.iniciar') || this.auth.isManager(),
-  );
+  readonly canContact = computed(() => this.auth.hasRole('lector'));
 
   readonly headings = computed(() => {
     if (this.auth.isAdmin()) {

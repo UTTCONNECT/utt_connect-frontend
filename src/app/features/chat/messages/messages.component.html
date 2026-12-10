@@ -44,6 +44,15 @@
         <span class="conversation-copy">
           <b>{{ titleFor(conversation) }}</b>
           <small>{{ preview(conversation) }}</small>
+          @if (auth.isManager()) {
+            @if (conversation.createdBy === auth.user()?.id) {
+              <small style="color:#0f766e;font-size:11px;font-weight:600;">Tu conversación</small>
+            } @else {
+              <small style="color:#b45309;font-size:11px;font-weight:600;">
+                {{ (conversation.assignedToName || conversation.assignedToEmail) ? ('Atendida por ' + (conversation.assignedToName || conversation.assignedToEmail)) : 'Sin responsable' }}
+              </small>
+            }
+          }
         </span>
         <span class="conversation-status">
           <small>{{ timestamp(conversation) | timeAgo }}</small>

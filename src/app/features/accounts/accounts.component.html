@@ -1,9 +1,12 @@
 <app-page-heading
   eyebrow="Administrador del sistema"
   title="Cuentas departamentales y usuarios"
-  description="Asigna gestores y administra usuarios de la plataforma."
+  description="Crea cuentas y asigna roles/departamentos."
 >
   <app-notification-bell />
+  <button type="button" class="btn btn-primary" (click)="openCreate()">
+    <lucide-icon name="plus" [size]="17" /> Nueva cuenta
+  </button>
 </app-page-heading>
 
 <div class="feed-controls">
@@ -233,7 +236,7 @@
       }
 
       <details class="permissions-panel">
-        <summary>Permisos disponibles ({{ permissions().length }})</summary>
+        <summary>Permisos del sistema (referencia)</summary>
         <ul>
           @for (permission of permissions(); track permission.id) {
             <li>
@@ -243,6 +246,62 @@
           }
         </ul>
       </details>
+    </div>
+  </div>
+}
+
+@if (showCreate()) {
+  <div class="modal-backdrop" role="presentation" (mousedown)="closeCreate()">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Crear cuenta" (mousedown)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Nueva cuenta</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closeCreate()">
+          <lucide-icon name="x" [size]="20" />
+        </button>
+      </div>
+
+      @if (createError()) {
+        <p class="error banner" role="alert"><lucide-icon name="circle-alert" [size]="15" /> {{ createError() }}</p>
+      }
+
+      <label class="field">
+        <span>Correo</span>
+        <input type="email" [ngModel]="newEmail()" (ngModelChange)="newEmail.set($event)" name="newEmail" placeholder="nombre@utt.edu.mx" />
+      </label>
+
+      <label class="field">
+        <span>Nombre (opcional)</span>
+        <input type="text" [ngModel]="newDisplayName()" (ngModelChange)="newDisplayName.set($event)" name="newDisplayName" placeholder="Nombre visible" />
+      </label>
+
+      <label class="field">
+        <span>Rol</span>
+        <select [ngModel]="newRoleCode()" (ngModelChange)="newRoleCode.set($event)" name="newRoleCode">
+          <option value="departamento">Departamento</option>
+          <option value="administrador">Administrador</option>
+          <option value="lector">Lector</option>
+        </select>
+      </label>
+
+      @if (newRoleCode() === 'departamento') {
+        <label class="field">
+          <span>Departamento asignado</span>
+          <select [ngModel]="newDepartmentId()" (ngModelChange)="newDepartmentId.set($event)" name="newDepartmentId">
+            <option value="">Selecciona un departamento</option>
+            @for (dept of departmentsList(); track dept.id) {
+              <option [value]="dept.id">{{ dept.name }}</option>
+            }
+          </select>
+          <small class="hint">Se asignará este departamento a la cuenta.</small>
+        </label>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeCreate()">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="creating()" (click)="createAccount()">
+          <lucide-icon name="user-plus" [size]="17" /> {{ creating() ? 'Creando...' : 'Crear cuenta' }}
+        </button>
+      </div>
     </div>
   </div>
 }

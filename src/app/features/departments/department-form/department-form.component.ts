@@ -8,8 +8,6 @@ import { IconsModule } from '../../../shared/ui/icons.module';
 import { PageHeadingComponent } from '../../../shared/ui/page-heading/page-heading.component';
 import { DepartmentService } from '../department.service';
 
-const URL_PATTERN = /^https?:\/\/\S+$/i;
-
 @Component({
   selector: 'app-department-form',
   imports: [ReactiveFormsModule, RouterLink, IconsModule, PageHeadingComponent],
@@ -30,9 +28,6 @@ export class DepartmentFormComponent implements OnInit {
   readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(120)]],
     description: ['', [Validators.maxLength(500)]],
-    logoUrl: ['', [Validators.pattern(URL_PATTERN), Validators.maxLength(2048)]],
-    contactEmail: ['', [Validators.email, Validators.maxLength(320)]],
-    isActive: [true],
   });
 
   ngOnInit(): void {
@@ -50,9 +45,6 @@ export class DepartmentFormComponent implements OnInit {
           this.form.patchValue({
             name: department.name,
             description: department.description,
-            logoUrl: department.logoUrl ?? '',
-            contactEmail: department.contactEmail ?? '',
-            isActive: department.isActive,
           });
         },
         error: (error: unknown) => {
@@ -74,9 +66,7 @@ export class DepartmentFormComponent implements OnInit {
     const payload: DepartmentPayload = {
       name: raw.name.trim(),
       description: raw.description.trim(),
-      logoUrl: raw.logoUrl.trim() || undefined,
-      contactEmail: raw.contactEmail.trim() || undefined,
-      isActive: raw.isActive,
+      isActive: true,
     };
 
     this.submitting.set(true);

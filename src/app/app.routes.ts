@@ -84,7 +84,7 @@ export const routes: Routes = [
       },
       {
         path: 'muro/:id/editar',
-        canActivate: [permissionGuard('avisos.editar')],
+        canActivate: [permissionGuard('avisos.editar.propios')],
         loadComponent: () =>
           import('./features/posts/post-form/post-form.component').then(
             (module) => module.PostFormComponent,

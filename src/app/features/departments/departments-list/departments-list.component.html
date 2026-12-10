@@ -159,26 +159,6 @@
           ></textarea>
         </label>
 
-        <label class="field">
-          <span>URL del logo (opcional)</span>
-          <input type="url" formControlName="logoUrl" placeholder="https://ejemplo.com/logo.png" />
-          @if (form.controls.logoUrl.touched && form.controls.logoUrl.hasError('pattern')) {
-            <small class="error">
-              <lucide-icon name="circle-alert" [size]="14" /> Usa una URL http(s).
-            </small>
-          }
-        </label>
-
-        <label class="field">
-          <span>Correo de contacto</span>
-          <input type="email" formControlName="contactEmail" placeholder="contacto@utt.edu.mx" />
-          @if (form.controls.contactEmail.touched && form.controls.contactEmail.hasError('email')) {
-            <small class="error">
-              <lucide-icon name="circle-alert" [size]="14" /> Escribe un correo válido.
-            </small>
-          }
-        </label>
-
         <label class="check">
           <input type="checkbox" formControlName="isActive" />
           <span>Departamento activo (visible en el directorio)</span>

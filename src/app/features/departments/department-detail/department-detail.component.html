@@ -25,12 +25,7 @@
       <span class="eyebrow">Departamento</span>
       <h1>{{ dept.name }}</h1>
       <p>{{ dept.description || 'Este departamento todavía no tiene una descripción.' }}</p>
-      <small>
-        @if (dept.contactEmail) {
-          <a [href]="'mailto:' + dept.contactEmail">
-            <lucide-icon name="mail" [size]="15" /> {{ dept.contactEmail }}
-          </a>
-        }
+            <small>
         <span class="status" [class.active]="dept.isActive">
           <i></i>{{ dept.isActive ? 'Activo' : 'Inactivo' }}
         </span>

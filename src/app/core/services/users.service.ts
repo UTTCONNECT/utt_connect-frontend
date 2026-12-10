@@ -40,6 +40,10 @@ export class UsersService {
     });
   }
 
+  create(payload: { email: string; displayName?: string; roleCode?: string; departmentId?: string }): Observable<UserListItem> {
+    return this.http.post<UserListItem>(this.baseUrl, payload);
+  }
+
   updateMe(displayName: string): Observable<UserListItem> {
     return this.http.patch<UserListItem>(`${this.baseUrl}/me`, { displayName });
   }

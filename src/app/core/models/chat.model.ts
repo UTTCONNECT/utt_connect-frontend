@@ -12,6 +12,11 @@ export interface Conversation {
   departmentName: string | null;
   title: string | null;
   createdBy: string;
+  createdByName?: string | null;
+  createdByEmail?: string | null;
+  assignedTo?: string | null;
+  assignedToName?: string | null;
+  assignedToEmail?: string | null;
   createdAt: string;
   updatedAt: string;
   lastMessage: string | null;
@@ -23,6 +28,8 @@ export interface ChatMessage {
   id: string;
   conversationId: string;
   senderUserId: string;
+  senderDisplayName?: string | null;
+  senderEmail?: string | null;
   body: string;
   attachments: ChatAttachment[];
   createdAt: string;

@@ -63,6 +63,15 @@ export class MessagesComponent implements OnInit, OnDestroy {
   }
 
   titleFor(conversation: Conversation): string {
+    const userId = this.auth.user()?.id;
+    if (this.auth.isManager() && conversation.createdBy !== userId) {
+      return (
+        conversation.createdByName ||
+        conversation.createdByEmail ||
+        conversation.title ||
+        'Conversación'
+      );
+    }
     return conversation.departmentName || conversation.title || 'Conversación';
   }
 

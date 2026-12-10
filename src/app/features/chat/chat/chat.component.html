@@ -29,6 +29,11 @@
       @for (message of messages(); track message.id) {
         <div class="bubble-wrap" [class.sent]="isMine(message)">
           <div class="bubble">
+            @if (!isMine(message)) {
+              <small style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;opacity:.8;">
+                {{ message.senderDisplayName || message.senderEmail || 'Usuario' }}
+              </small>
+            }
             @if (message.body) {
               <p>{{ message.body }}</p>
             }
@@ -65,66 +70,61 @@
     </p>
   }
 
-  @if (attachmentOpen()) {
-    <div class="attachment-compose">
-      <label class="field">
-        <span>URL del adjunto</span>
-        <input
-          type="url"
-          [ngModel]="attachmentUrl()"
-          (ngModelChange)="attachmentUrl.set($event)"
-          name="attachmentUrl"
-          placeholder="https://ejemplo.com/documento.pdf"
-        />
-      </label>
-      <label class="field">
-        <span>Nombre visible (opcional)</span>
-        <input
-          type="text"
-          [ngModel]="attachmentName()"
-          (ngModelChange)="attachmentName.set($event)"
-          name="attachmentName"
-          placeholder="Acuse_Recibo.pdf"
-        />
-      </label>
-      @if (attachmentUrl() && !validAttachment()) {
-        <small class="error">
-          <lucide-icon name="circle-alert" [size]="14" /> Usa una URL http(s) válida.
-        </small>
-      }
+  @if (repliedByOther()) {
+    <div class="chat-alert">
+      <lucide-icon name="user-check" [size]="18" />
+      <span>Esta conversación la está atendiendo {{ assignedToLabel() }}. Solo esa persona puede responder.</span>
     </div>
   }
 
-  <div class="composer">
-    <button
-      type="button"
-      class="icon-btn"
-      [class.active]="attachmentOpen()"
-      aria-label="Adjuntar archivo por URL"
-      (click)="toggleAttachment()"
-    >
-      <lucide-icon name="paperclip" [size]="20" />
-    </button>
-    <input
-      placeholder="Escribe un mensaje…"
-      [ngModel]="draft()"
-      (ngModelChange)="onDraft($event)"
-      (keydown)="onEnter($event)"
-      name="draft"
-      aria-label="Mensaje"
-    />
-    <button
-      type="button"
-      class="icon-btn send-btn"
-      aria-label="Enviar mensaje"
-      [disabled]="!canSend()"
-      (click)="send()"
-    >
-      <lucide-icon
-        [name]="sending() ? 'loader-circle' : 'send'"
-        [class.spinner]="sending()"
-        [size]="19"
+  @if (canReply()) {
+    @if (attachmentOpen()) {
+      <div class="attachment-compose">
+        <label class="btn btn-secondary" style="cursor:pointer; width:fit-content;">
+          <lucide-icon name="paperclip" [size]="16" /> {{ uploading() ? 'Subiendo...' : 'Seleccionar archivo' }}
+          <input type="file" (change)="onFileSelected($event)" [disabled]="uploading()" style="display:none" />
+        </label>
+        @if (pendingAttachment(); as att) {
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+            <span>{{ att.name || 'Archivo adjunto' }}</span>
+            <button type="button" class="text-link danger-text" (click)="removeAttachment()">Quitar</button>
+          </div>
+        }
+        <small class="hint">Sube PDF, imagen u otro documento (máx. 10 MB).</small>
+      </div>
+    }
+
+    <div class="composer">
+      <button
+        type="button"
+        class="icon-btn"
+        [class.active]="attachmentOpen()"
+        aria-label="Adjuntar archivo"
+        (click)="toggleAttachment()"
+      >
+        <lucide-icon name="paperclip" [size]="20" />
+      </button>
+      <input
+        placeholder="Escribe un mensaje…"
+        [ngModel]="draft()"
+        (ngModelChange)="onDraft($event)"
+        (keydown)="onEnter($event)"
+        name="draft"
+        aria-label="Mensaje"
       />
-    </button>
-  </div>
+      <button
+        type="button"
+        class="icon-btn send-btn"
+        aria-label="Enviar mensaje"
+        [disabled]="!canSend()"
+        (click)="send()"
+      >
+        <lucide-icon
+          [name]="sending() ? 'loader-circle' : 'send'"
+          [class.spinner]="sending()"
+          [size]="19"
+        />
+      </button>
+    </div>
+  }
 </div>
