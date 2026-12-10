@@ -22,7 +22,7 @@
         autocomplete="email"
         [disabled]="loading()"
       />
-      <small class="hint">Solo cuentas &#64;utt.edu.mx</small>
+      <small class="hint">Solo cuentas &#64;utt.edu.mx o &#64;uttcampus.edu.mx</small>
       @if (submitted() && form.controls.email.hasError('required')) {
         <small class="error">
           <lucide-icon name="circle-alert" [size]="14" /> Escribe tu correo institucional.
