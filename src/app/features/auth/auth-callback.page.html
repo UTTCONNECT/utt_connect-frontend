@@ -1,0 +1,117 @@
+<section class="callback-section">
+  <div class="container-page">
+    <div class="callback-card panel">
+      @switch (status()) {
+        @case ('checking') {
+          <div class="callback-center" role="status" aria-live="polite">
+            <span class="spinner spinner-lg" aria-hidden="true"></span>
+            <span class="eyebrow">Validando enlace</span>
+            <h1>Estamos revisando tu acceso.</h1>
+            <p class="lead">Solo tomará un momento mientras verificamos el enlace con Firebase.</p>
+          </div>
+        }
+
+        @case ('needs-email') {
+          <span class="eyebrow">Un último paso</span>
+          <h1>Confirma tu correo institucional.</h1>
+          <p class="lead">
+            Para completar el acceso necesitamos el correo con el que solicitaste el enlace. Debe
+            coincidir exactamente.
+          </p>
+
+          <form class="callback-form" (ngSubmit)="submitEmail()" novalidate>
+            <div class="field">
+              <label class="label" for="callback-email">Correo institucional</label>
+              <input
+                id="callback-email"
+                class="input"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                spellcheck="false"
+                placeholder="nombre@uttcampus.edu.mx"
+                [formControl]="emailControl"
+                [attr.aria-invalid]="showEmailError ? 'true' : null"
+                [attr.aria-describedby]="
+                  showEmailError ? 'callback-email-error' : 'callback-email-hint'
+                "
+              />
+              @if (showEmailError) {
+                <p id="callback-email-error" class="field-error">
+                  {{ emailErrorMessage }}
+                </p>
+              } @else {
+                <p id="callback-email-hint" class="hint">Aceptamos correos {{ allowedDomains }}.</p>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+              Completar inicio de sesión
+            </button>
+          </form>
+        }
+
+        @case ('processing') {
+          <div class="callback-center" role="status" aria-live="polite">
+            <span class="spinner spinner-lg" aria-hidden="true"></span>
+            <span class="eyebrow">Verificando identidad</span>
+            <h1>Un momento, estamos entrando.</h1>
+            @if (emailLabel()) {
+              <p class="lead">
+                Canjeando el acceso de <strong>{{ emailLabel() }}</strong> por tu sesión de UTT
+                Connect.
+              </p>
+            }
+          </div>
+        }
+
+        @case ('success') {
+          <div class="callback-center" role="status" aria-live="polite">
+            <span class="success-icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="m5 13 4 4L19 7"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="eyebrow">Acceso confirmado</span>
+            <h1>¡Listo! Ya estás dentro.</h1>
+            <p class="lead">
+              Te estamos llevando a tu perfil. Si la página no cambia,
+              <a routerLink="/perfil">entra manualmente</a>.
+            </p>
+            <span class="progress" aria-hidden="true"><span></span></span>
+          </div>
+        }
+
+        @case ('error') {
+          <div class="callback-center" role="alert">
+            <span class="error-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+                <path
+                  d="M12 8v4m0 3.5v.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="eyebrow">No se pudo completar</span>
+            <h1>El enlace no funcionó.</h1>
+            <p class="lead">{{ errorMessage() }}</p>
+
+            <div class="callback-actions">
+              <a class="btn btn-primary btn-lg" routerLink="/login"> Solicitar un enlace nuevo </a>
+              <a class="btn btn-ghost" routerLink="/">Volver al inicio</a>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>
