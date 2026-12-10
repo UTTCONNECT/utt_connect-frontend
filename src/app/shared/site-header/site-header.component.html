@@ -1,0 +1,76 @@
+<header class="site-header">
+  <div class="container-page header-inner">
+    <app-brand />
+
+    <nav class="desktop-nav" aria-label="Navegación principal">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+        >Inicio</a
+      >
+      <a routerLink="/" fragment="avisos">Avisos</a>
+      <a routerLink="/" fragment="preguntas">Preguntas</a>
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/perfil" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+          >Mi perfil</a
+        >
+      }
+    </nav>
+
+    <div class="header-actions">
+      @if (auth.isAuthenticated()) {
+        <a class="user-pill" routerLink="/perfil" aria-label="Ir a mi perfil">
+          <app-avatar size="sm" [name]="auth.user()?.displayName" [email]="auth.user()?.email" />
+          <span class="user-copy">
+            <span class="user-name">{{ auth.displayName() }}</span>
+            <span class="user-role">Mi perfil</span>
+          </span>
+        </a>
+      } @else {
+        <a class="btn btn-secondary btn-sm header-login" routerLink="/login"> Iniciar sesión </a>
+      }
+
+      <button
+        type="button"
+        class="menu-toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-menu"
+        [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="toggleMenu()"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          @if (menuOpen()) {
+            <path
+              d="m6 6 12 12M18 6 6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          } @else {
+            <path
+              d="M4 7h16M4 12h16M4 17h16"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          }
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <div id="mobile-menu" class="mobile-menu">
+      <nav class="container-page mobile-nav" aria-label="Navegación móvil">
+        <a routerLink="/" (click)="closeMenu()">Inicio</a>
+        <a routerLink="/" fragment="avisos" (click)="closeMenu()">Avisos</a>
+        <a routerLink="/" fragment="preguntas" (click)="closeMenu()">Preguntas frecuentes</a>
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/perfil" (click)="closeMenu()">Mi perfil</a>
+        } @else {
+          <a class="btn btn-primary btn-block" routerLink="/login" (click)="closeMenu()"
+            >Iniciar sesión</a
+          >
+        }
+      </nav>
+    </div>
+  }
+</header>
