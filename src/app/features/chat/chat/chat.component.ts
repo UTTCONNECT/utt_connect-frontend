@@ -1,8 +1,10 @@
 import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import { ChatAttachment, ChatMessage, Conversation } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChatService } from '../../../core/services/chat.service';
@@ -20,6 +22,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly chat = inject(ChatService);
+  private readonly http = inject(HttpClient);
   readonly auth = inject(AuthService);
 
   @ViewChild('chatBody') chatBody?: ElementRef<HTMLDivElement>;
@@ -32,8 +35,8 @@ export class ChatComponent implements OnInit, OnDestroy {
   readonly sendError = signal('');
   readonly draft = signal('');
   readonly attachmentOpen = signal(false);
-  readonly attachmentUrl = signal('');
-  readonly attachmentName = signal('');
+  readonly uploading = signal(false);
+  readonly pendingAttachment = signal<ChatAttachment | null>(null);
 
   private conversationId = '';
   private messageSubscription: Subscription | null = null;
@@ -72,8 +75,34 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.attachmentOpen.update((open) => !open);
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploading.set(true);
+    this.sendError.set('');
+    const fd = new FormData();
+    fd.append('file', file);
+    this.http.post<{url:string; name:string; size:number; mimeType?:string}>(`${environment.apiUrl}/uploads`, fd).subscribe({
+      next: (res) => {
+        this.pendingAttachment.set({ url: res.url, name: res.name || file.name, size: res.size, mimeType: res.mimeType });
+        this.uploading.set(false);
+        input.value = '';
+      },
+      error: () => {
+        this.sendError.set('No se pudo subir el archivo.');
+        this.uploading.set(false);
+        input.value = '';
+      }
+    });
+  }
+
+  removeAttachment(): void {
+    this.pendingAttachment.set(null);
+  }
+
   canSend(): boolean {
-    return !this.sending() && this.draft().trim().length > 0;
+    return !this.sending() && !this.uploading() && (this.draft().trim().length > 0 || !!this.pendingAttachment());
   }
 
   send(): void {
@@ -81,8 +110,8 @@ export class ChatComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const body = this.draft().trim();
-    const attachment = this.validAttachment();
+    const body = this.draft().trim() || (this.pendingAttachment() ? 'Archivo adjunto' : '');
+    const attachment = this.pendingAttachment();
     const attachments: ChatAttachment[] | undefined = attachment ? [attachment] : undefined;
 
     this.sendError.set('');
@@ -95,8 +124,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         next: (message) => {
           this.appendMessage(message);
           this.draft.set('');
-          this.attachmentUrl.set('');
-          this.attachmentName.set('');
+          this.pendingAttachment.set(null);
           this.attachmentOpen.set(false);
           this.chat.markRead(this.conversationId).subscribe({ error: () => undefined });
           this.scrollToBottom();
@@ -116,22 +144,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   attachmentLabel(): string {
-    const url = this.validAttachment()?.url ?? this.attachmentUrl().trim();
-    if (!url) {
-      return '';
-    }
-
-    const name = this.attachmentName().trim();
-    if (name) {
-      return name;
-    }
-
-    try {
-      const parsed = new URL(url);
-      return parsed.pathname.split('/').filter(Boolean).pop() || parsed.hostname;
-    } catch {
-      return url;
-    }
+    return this.pendingAttachment()?.name ?? '';
   }
 
   fileName(attachment: ChatAttachment): string {
@@ -150,13 +163,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   validAttachment(): ChatAttachment | null {
-    const url = this.attachmentUrl().trim();
-    if (!url || !URL_PATTERN.test(url)) {
-      return null;
-    }
-
-    const name = this.attachmentName().trim();
-    return { url, name: name || undefined };
+    return this.pendingAttachment();
   }
 
   private connect(): void {

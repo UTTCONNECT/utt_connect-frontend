@@ -23,6 +23,8 @@ export interface ChatMessage {
   id: string;
   conversationId: string;
   senderUserId: string;
+  senderDisplayName?: string | null;
+  senderEmail?: string | null;
   body: string;
   attachments: ChatAttachment[];
   createdAt: string;
