@@ -58,7 +58,7 @@ import { Department } from '../../../core/models';
 
         <div class="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <span class="min-w-0 truncate text-xs font-medium text-slate-400">
-            {{ department().contactEmail || 'Sin correo de contacto' }}
+            {{ department().isActive ? 'Departamento activo' : 'Departamento inactivo' }}
           </span>
           <span
             class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-50 text-slate-400 transition group-hover:bg-brand-700 group-hover:text-white"
