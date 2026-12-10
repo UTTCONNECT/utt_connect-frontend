@@ -12,6 +12,10 @@ export interface Conversation {
   departmentName: string | null;
   title: string | null;
   createdBy: string;
+  createdByName?: string | null;
+  createdByEmail?: string | null;
+  assignedTo?: string | null;
+  assignedToName?: string | null;
   createdAt: string;
   updatedAt: string;
   lastMessage: string | null;

@@ -200,7 +200,7 @@ export class PostFormComponent implements OnInit {
           });
 
           this.attachments.clear();
-          for (const attachment of post.attachments) {
+          for (const attachment of post.attachments ?? []) {
             this.attachments.push(
               this.formBuilder.group<AttachmentFormControls>({
                 url: this.formBuilder.nonNullable.control(attachment.url, [

@@ -94,7 +94,7 @@ export class PostCardComponent {
     return body.length > 190 ? `${body.slice(0, 190).trimEnd()}…` : body;
   });
 
-  readonly attachment = computed(() => this.post().attachments[0] ?? null);
+  readonly attachment = computed(() => this.post().attachments?.[0] ?? null);
 
   nameFromUrl(url: string): string {
     try {

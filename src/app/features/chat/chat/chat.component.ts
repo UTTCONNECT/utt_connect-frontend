@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
@@ -60,8 +60,55 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   title(): string {
     const conversation = this.conversation();
-    return conversation?.departmentName || conversation?.title || 'Conversación';
+    if (!conversation) {
+      return 'Conversación';
+    }
+
+    const userId = this.auth.user()?.id;
+    if (this.auth.isManager() && conversation.createdBy !== userId) {
+      return (
+        conversation.createdByName ||
+        conversation.createdByEmail ||
+        conversation.title ||
+        'Estudiante'
+      );
+    }
+
+    return conversation.departmentName || conversation.title || 'Conversación';
   }
+
+  readonly canReply = computed(() => {
+    const conversation = this.conversation();
+    const user = this.auth.user();
+    if (!conversation || !user) {
+      return true;
+    }
+
+    if (conversation.createdBy === user.id || !this.auth.isManager()) {
+      return true;
+    }
+
+    return !conversation.assignedTo || conversation.assignedTo === user.id;
+  });
+
+  readonly repliedByOther = computed(() => {
+    const conversation = this.conversation();
+    const user = this.auth.user();
+    if (!conversation || !user) {
+      return false;
+    }
+
+    if (conversation.createdBy === user.id || !this.auth.isManager()) {
+      return false;
+    }
+
+    return Boolean(conversation.assignedTo) && conversation.assignedTo !== user.id;
+  });
+
+  readonly assignedToLabel = computed(() => {
+    const conversation = this.conversation();
+    return conversation?.assignedToName || 'otro gestor';
+  });
 
   isMine(message: ChatMessage): boolean {
     return message.senderUserId === this.auth.user()?.id;
@@ -131,6 +178,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         },
         error: (error: unknown) => {
           this.sendError.set(apiErrorMessage(error, 'No pudimos enviar el mensaje.'));
+          this.loadConversation();
         },
       });
   }
