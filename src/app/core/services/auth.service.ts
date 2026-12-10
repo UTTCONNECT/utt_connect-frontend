@@ -54,6 +54,16 @@ export class AuthService {
       .pipe(tap((session) => this.store.set(session)));
   }
 
+  verifyMagicLink(payload: { token: string; correlationId: string; email: string }): Observable<AuthSession> {
+    return this.http
+      .post<AuthSession>(`${environment.apiUrl}/auth/verify`, payload)
+      .pipe(tap((session) => this.store.set(session)));
+  }
+
+  setSession(session: AuthSession): void {
+    this.store.set(session);
+  }
+
   refresh(): Observable<Authorization> {
     const current = this.store.session();
     if (!current) {

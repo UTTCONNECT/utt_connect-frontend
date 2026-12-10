@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-const INSTITUTIONAL_EMAIL = /^[^@\s]+@(utt\.edu\.mx|uttcampus\.edu\.mx)$/i;
+const ALLOWED_EMAIL = /^[^@\s]+@(utt\.edu\.mx|uttcampus\.edu\.mx|gmail\.com)$/i;
 
 export const institutionalEmailValidator: ValidatorFn = (
   control: AbstractControl,
@@ -10,5 +10,5 @@ export const institutionalEmailValidator: ValidatorFn = (
     return null;
   }
 
-  return INSTITUTIONAL_EMAIL.test(value.trim()) ? null : { institutionalEmail: true };
+  return ALLOWED_EMAIL.test(value.trim()) ? null : { institutionalEmail: true };
 };
