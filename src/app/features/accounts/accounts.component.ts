@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import {
+  Department,
   Permission,
   Role,
   UserListItem,
@@ -9,6 +10,7 @@ import {
   labelForRole,
   labelForStatus,
 } from '../../core/models';
+import { DepartmentService } from '../departments/department.service';
 import { RbacService } from '../../core/services/rbac.service';
 import { UsersService } from '../../core/services/users.service';
 import { apiErrorMessage } from '../../core/utils/api-error.util';
@@ -26,6 +28,7 @@ type RoleFilter = 'all' | string;
 export class AccountsComponent implements OnInit {
   private readonly users = inject(UsersService);
   private readonly rbac = inject(RbacService);
+  private readonly departments = inject(DepartmentService);
 
   readonly items = signal<UserListItem[]>([]);
   readonly rolesByUser = signal<Record<string, Role[]>>({});
@@ -47,6 +50,15 @@ export class AccountsComponent implements OnInit {
   readonly editingRoles = signal<Role[]>([]);
   readonly roleToAssign = signal('');
   readonly roleBusy = signal(false);
+
+  readonly showCreate = signal(false);
+  readonly creating = signal(false);
+  readonly createError = signal('');
+  readonly departmentsList = signal<Department[]>([]);
+  readonly newEmail = signal('');
+  readonly newDisplayName = signal('');
+  readonly newRoleCode = signal('departamento');
+  readonly newDepartmentId = signal('');
 
   readonly filtered = computed(() => {
     const term = this.search().trim().toLowerCase();
@@ -79,7 +91,60 @@ export class AccountsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadRoles();
+    this.loadDepartments();
     this.load();
+  }
+
+  loadDepartments(): void {
+    this.departments.list({ includeInactive: true, page: 1, limit: 100 }).subscribe({
+      next: (res) => this.departmentsList.set(res.data ?? []),
+      error: () => this.departmentsList.set([]),
+    });
+  }
+
+  openCreate(): void {
+    this.createError.set('');
+    this.newEmail.set('');
+    this.newDisplayName.set('');
+    this.newRoleCode.set('departamento');
+    this.newDepartmentId.set('');
+    this.showCreate.set(true);
+  }
+
+  closeCreate(): void {
+    if (this.creating()) return;
+    this.showCreate.set(false);
+  }
+
+  createAccount(): void {
+    const email = this.newEmail().trim().toLowerCase();
+    if (!email) {
+      this.createError.set('El correo es obligatorio.');
+      return;
+    }
+    const roleCode = this.newRoleCode();
+    const departmentId = this.newDepartmentId();
+    if (roleCode === 'departamento' && !departmentId) {
+      this.createError.set('Selecciona un departamento para la cuenta departamental.');
+      return;
+    }
+    this.creating.set(true);
+    this.createError.set('');
+    this.users.create({
+      email,
+      displayName: this.newDisplayName().trim() || undefined,
+      roleCode: roleCode || undefined,
+      departmentId: roleCode === 'departamento' ? departmentId : undefined,
+    }).pipe(finalize(() => this.creating.set(false))).subscribe({
+      next: () => {
+        this.showCreate.set(false);
+        this.page.set(1);
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.createError.set(apiErrorMessage(error, 'No pudimos crear la cuenta.'));
+      },
+    });
   }
 
   onSearch(value: string): void {

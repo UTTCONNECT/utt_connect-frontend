@@ -64,12 +64,13 @@
   </form>
 </section>
 
+@if (!auth.isAdmin()) {
 <div class="subheading">
   <div>
     <span class="eyebrow">Contenido propio</span>
     <h2>Mis publicaciones</h2>
   </div>
-  @if (auth.hasPermission('avisos.crear')) {
+  @if (auth.hasPermission('avisos.crear') && !auth.isAdmin()) {
     <a class="btn btn-primary" routerLink="/muro/nuevo">
       <lucide-icon name="plus" [size]="17" /> Nuevo aviso
     </a>
@@ -138,4 +139,5 @@
       </article>
     }
   </div>
+}
 }
