@@ -16,6 +16,7 @@ export interface Conversation {
   createdByEmail?: string | null;
   assignedTo?: string | null;
   assignedToName?: string | null;
+  assignedToEmail?: string | null;
   createdAt: string;
   updatedAt: string;
   lastMessage: string | null;

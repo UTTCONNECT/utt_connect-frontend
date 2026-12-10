@@ -107,7 +107,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   readonly assignedToLabel = computed(() => {
     const conversation = this.conversation();
-    return conversation?.assignedToName || 'otro gestor';
+    return conversation?.assignedToName || conversation?.assignedToEmail || 'otro gestor';
   });
 
   isMine(message: ChatMessage): boolean {
