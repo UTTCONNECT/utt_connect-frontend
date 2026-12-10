@@ -5,6 +5,7 @@ describe('institutionalEmailValidator', () => {
   it('acepta correos de los dominios institucionales', () => {
     expect(institutionalEmailValidator(new FormControl('alumno@utt.edu.mx'))).toBeNull();
     expect(institutionalEmailValidator(new FormControl('docente@uttcampus.edu.mx'))).toBeNull();
+    expect(institutionalEmailValidator(new FormControl('alumno@gmail.com'))).toBeNull();
   });
 
   it('acepta correos @gmail.com', () => {
