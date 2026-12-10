@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 import { permissionGuard } from './core/guards/permission.guard';
 
 export const routes: Routes = [
@@ -13,11 +14,13 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/login/login.component').then((module) => module.LoginComponent),
   },
   {
     path: 'registro',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/register/register.component').then(
         (module) => module.RegisterComponent,
@@ -25,6 +28,7 @@ export const routes: Routes = [
   },
   {
     path: 'recuperar',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/recover/recover.component').then((module) => module.RecoverComponent),
   },
@@ -80,6 +84,7 @@ export const routes: Routes = [
       },
       {
         path: 'muro/:id/editar',
+        canActivate: [permissionGuard('avisos.editar')],
         loadComponent: () =>
           import('./features/posts/post-form/post-form.component').then(
             (module) => module.PostFormComponent,
