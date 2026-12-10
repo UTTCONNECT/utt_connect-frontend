@@ -16,6 +16,10 @@ export class DepartmentService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/departments`;
 
+  listMine(): Observable<Department[]> {
+    return this.http.get<Department[]>(`${this.baseUrl}/mine`);
+  }
+
   list(query: DepartmentQuery = {}): Observable<PaginatedResult<Department>> {
     return this.http.get<PaginatedResult<Department>>(this.baseUrl, {
       params: toHttpParams({

@@ -36,13 +36,10 @@ export class PostDetailComponent implements OnInit {
     if (!post || !user) {
       return false;
     }
-
-    return post.authorUserId === user.id || this.auth.hasPermission('avisos.moderar');
+    return post.authorUserId === user.id;
   });
 
-  readonly canContact = computed(
-    () => this.auth.hasPermission('chat.iniciar') || this.auth.isManager(),
-  );
+  readonly canContact = computed(() => this.auth.hasRole('lector'));
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');

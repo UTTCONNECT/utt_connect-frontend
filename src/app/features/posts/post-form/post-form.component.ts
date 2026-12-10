@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
   FormArray,
@@ -17,6 +18,7 @@ import {
 } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
 import { apiErrorMessage } from '../../../core/utils/api-error.util';
+import { environment } from '../../../../environments/environment';
 import { IconsModule } from '../../../shared/ui/icons.module';
 import { PageHeadingComponent } from '../../../shared/ui/page-heading/page-heading.component';
 import { DepartmentService } from '../../departments/department.service';
@@ -43,6 +45,7 @@ export class PostFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly announcements = inject(AnnouncementService);
   private readonly departments = inject(DepartmentService);
+  private readonly http = inject(HttpClient);
   readonly auth = inject(AuthService);
 
   readonly announcementId = this.route.snapshot.paramMap.get('id');
@@ -53,6 +56,9 @@ export class PostFormComponent implements OnInit {
   readonly departmentsList = signal<Department[]>([]);
   readonly post = signal<Announcement | null>(null);
   readonly maxAttachmentMb = MAX_ATTACHMENT_BYTES / 1024 / 1024;
+  readonly lockedDepartment = signal<Department | null>(null);
+  readonly savedId = signal<string | null>(null);
+  readonly uploading = signal(false);
 
   readonly form = this.formBuilder.nonNullable.group({
     departmentId: ['', [Validators.required]],
@@ -84,20 +90,33 @@ export class PostFormComponent implements OnInit {
   }
 
   addAttachment(): void {
-    this.attachments.push(
-      this.formBuilder.group<AttachmentFormControls>({
-        url: this.formBuilder.nonNullable.control('', [
-          Validators.required,
-          Validators.pattern(URL_PATTERN),
-          Validators.maxLength(2048),
-        ]),
-        name: this.formBuilder.nonNullable.control('', [Validators.maxLength(255)]),
-        sizeMb: this.formBuilder.control<number | null>(null, [
-          Validators.min(0.01),
-          Validators.max(this.maxAttachmentMb),
-        ]),
-      }),
-    );
+    // kept for compatibility
+  }
+
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    if (files.length === 0) return;
+    this.uploading.set(true);
+    this.error.set('');
+    // upload sequentially
+    const next = (i: number) => {
+      if (i >= files.length) { this.uploading.set(false); input.value=''; return; }
+      const fd = new FormData();
+      fd.append('file', files[i]);
+      this.http.post<{url:string; name:string; size:number}>(`${environment.apiUrl}/uploads`, fd).subscribe({
+        next: (res) => {
+          this.attachments.push(this.formBuilder.group<AttachmentFormControls>({
+            url: this.formBuilder.nonNullable.control(res.url, [Validators.required, Validators.pattern(URL_PATTERN), Validators.maxLength(2048)]),
+            name: this.formBuilder.nonNullable.control(res.name ?? files[i].name, [Validators.maxLength(255)]),
+            sizeMb: this.formBuilder.control<number | null>(res.size ? Number((res.size/1024/1024).toFixed(2)) : null, [Validators.min(0.01), Validators.max(this.maxAttachmentMb)]),
+          }));
+          next(i+1);
+        },
+        error: () => { this.error.set('No se pudo subir uno de los archivos.'); this.uploading.set(false); input.value=''; }
+      });
+    };
+    next(0);
   }
 
   removeAttachment(index: number): void {
@@ -136,7 +155,11 @@ export class PostFormComponent implements OnInit {
 
     request.pipe(finalize(() => this.submitting.set(false))).subscribe({
       next: (saved) => {
-        void this.router.navigate(['/muro', saved.id], { replaceUrl: true });
+        if (this.isEdit) {
+          void this.router.navigate(['/muro', saved.id], { replaceUrl: true });
+          return;
+        }
+        this.savedId.set(saved.id);
       },
       error: (error: unknown) => {
         this.error.set(
@@ -203,6 +226,21 @@ export class PostFormComponent implements OnInit {
   }
 
   private loadDepartments(): void {
+    const isDeptUser = this.auth.hasRole('departamento') && !this.auth.isAdmin();
+    if (isDeptUser) {
+      this.departments.listMine().subscribe({
+        next: (items) => {
+          this.departmentsList.set(items);
+          if (items.length === 1) {
+            this.lockedDepartment.set(items[0]);
+            this.form.controls.departmentId.setValue(items[0].id);
+          }
+        },
+        error: () => this.departmentsList.set([]),
+      });
+      return;
+    }
+
     this.departments.list({ limit: 100, includeInactive: true }).subscribe({
       next: (result) => this.departmentsList.set(result.data),
       error: () => this.departmentsList.set([]),

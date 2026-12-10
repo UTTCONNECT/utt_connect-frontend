@@ -21,7 +21,7 @@ import { IconsModule } from '../../../shared/ui/icons.module';
           </small>
         </div>
         <span class="badge">Oficial</span>
-        @if (canManage()) {
+        @if (canManagePost()) {
           <div class="post-menu">
             <button
               type="button"
@@ -79,12 +79,15 @@ import { IconsModule } from '../../../shared/ui/icons.module';
 export class PostCardComponent {
   readonly post = input.required<Announcement>();
   readonly canManage = input(false);
+  readonly currentUserId = input<string | null>(null);
   readonly canContact = input(false);
   readonly contacting = input(false);
 
   readonly edit = output<Announcement>();
   readonly remove = output<Announcement>();
   readonly contact = output<Announcement>();
+
+  readonly canManagePost = computed(() => this.canManage() && !!this.currentUserId() && this.post().authorUserId === this.currentUserId());
 
   readonly excerpt = computed(() => {
     const body = this.post().body.replace(/\s+/g, ' ').trim();

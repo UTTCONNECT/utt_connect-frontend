@@ -97,6 +97,7 @@
       <app-post-card
         [post]="post"
         [canManage]="canManage()"
+        [currentUserId]="auth.user()?.id ?? null"
         [canContact]="canContact()"
         [contacting]="contacting() === post.id"
         (edit)="edit($event)"
