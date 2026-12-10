@@ -1,0 +1,34 @@
+{
+  "name": "UTT Connect",
+  "short_name": "UTT Connect",
+  "description": "Muro institucional y directorio de departamentos de la UTT.",
+  "lang": "es-MX",
+  "start_url": "/muro",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0e3b2e",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Muro",
+      "short_name": "Muro",
+      "url": "/muro",
+      "description": "Ver los avisos de la comunidad"
+    },
+    {
+      "name": "Departamentos",
+      "short_name": "Departamentos",
+      "url": "/departamentos",
+      "description": "Explorar el directorio de departamentos"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+<a routerLink="/departamentos" class="back-link">
+  <lucide-icon name="arrow-left" [size]="18" /> Volver al directorio
+</a>
+
+@if (loading()) {
+  <div class="empty">
+    <lucide-icon name="loader-circle" class="spinner" [size]="28" />
+    <p>Cargando departamento…</p>
+  </div>
+} @else if (error()) {
+  <div class="content-card center-card mt-6">
+    <h2>Departamento no disponible</h2>
+    <p>{{ error() }}</p>
+    <a routerLink="/departamentos" class="btn btn-primary">Regresar al directorio</a>
+  </div>
+} @else if (department(); as dept) {
+  <section class="content-card department-hero mt-6">
+    @if (dept.logoUrl) {
+      <img class="large-icon logo" [src]="dept.logoUrl" [alt]="dept.name" />
+    } @else {
+      <span class="large-icon">{{ initials() }}</span>
+    }
+
+    <div class="department-hero-copy">
+      <span class="eyebrow">Departamento</span>
+      <h1>{{ dept.name }}</h1>
+      <p>{{ dept.description || 'Este departamento todavía no tiene una descripción.' }}</p>
+      <small>
+        @if (dept.contactEmail) {
+          <a [href]="'mailto:' + dept.contactEmail">
+            <lucide-icon name="mail" [size]="15" /> {{ dept.contactEmail }}
+          </a>
+        }
+        <span class="status" [class.active]="dept.isActive">
+          <i></i>{{ dept.isActive ? 'Activo' : 'Inactivo' }}
+        </span>
+      </small>
+    </div>
+
+    @if (canManage()) {
+      <div class="department-hero-actions">
+        <a [routerLink]="['/departamentos', dept.id, 'editar']" class="btn btn-secondary">
+          <lucide-icon name="edit-3" [size]="17" /> Editar
+        </a>
+        <button type="button" class="btn btn-ghost danger-text" (click)="archiveDepartment()">
+          <lucide-icon name="trash-2" [size]="17" /> Archivar
+        </button>
+      </div>
+    }
+  </section>
+
+  @if (actionError()) {
+    <p class="error banner" role="alert">
+      <lucide-icon name="circle-alert" [size]="16" /> {{ actionError() }}
+    </p>
+  }
+
+  <div class="subheading">
+    <div>
+      <span class="eyebrow">Actividad</span>
+      <h2>Avisos del departamento</h2>
+    </div>
+    <a routerLink="/muro" class="text-link">Ver muro</a>
+  </div>
+
+  @if (announcementsLoading()) {
+    <div class="empty">
+      <lucide-icon name="loader-circle" class="spinner" [size]="24" />
+      <p>Cargando avisos…</p>
+    </div>
+  } @else if (recentAnnouncements().length === 0) {
+    <app-empty-state
+      title="Sin avisos publicados"
+      message="Este departamento todavía no tiene publicaciones en el muro."
+    />
+  } @else {
+    <div class="posts">
+      @for (announcement of recentAnnouncements(); track announcement.id) {
+        <app-post-card [post]="announcement" />
+      }
+    </div>
+  }
+
+  @if (auth.isAuthenticated()) {
+    <section class="content-card mt-6">
+      <div class="subheading compact">
+        <div>
+          <span class="eyebrow">Equipo</span>
+          <h2>Gestores del departamento</h2>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Recargar gestores"
+          (click)="reloadManagers()"
+        >
+          <lucide-icon name="refresh-cw" [size]="17" />
+        </button>
+      </div>
+
+      @if (managersLoading()) {
+        <p class="hint">Cargando gestores…</p>
+      } @else if (managersError()) {
+        <p class="error">{{ managersError() }}</p>
+      } @else if (managers().length === 0) {
+        <p class="hint">Aún no hay gestores asignados.</p>
+      } @else {
+        <ul class="manager-list">
+          @for (manager of managers(); track manager.id) {
+            <li>
+              <span class="avatar">{{
+                (manager.displayName || manager.email).slice(0, 2).toUpperCase()
+              }}</span>
+              <div>
+                <b>{{ manager.displayName || 'Sin nombre' }}</b>
+                <small>{{ manager.email }}</small>
+              </div>
+              @if (canManage()) {
+                <button
+                  type="button"
+                  class="text-link danger-text"
+                  [disabled]="removingManagerId() === manager.id"
+                  (click)="removeManager(manager)"
+                >
+                  Quitar
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (canManage()) {
+        <div class="manager-assign">
+          <label class="field">
+            <span>Asignar gestor (UUID de usuario)</span>
+            <input
+              type="text"
+              placeholder="00000000-0000-0000-0000-000000000000"
+              [value]="managerUserId()"
+              (input)="managerUserId.set($any($event.target).value)"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="assigning()"
+            (click)="assignManager()"
+          >
+            {{ assigning() ? 'Asignando…' : 'Asignar gestor' }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+}

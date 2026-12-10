@@ -1,0 +1,73 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/muro" aria-label="UTT Connect, ir al muro">
+      <span class="brand-mark">
+        <lucide-icon name="graduation-cap" [size]="24" />
+      </span>
+      <span>
+        <strong>UTT Connect</strong>
+        <small>Comunidad universitaria</small>
+      </span>
+    </a>
+
+    <a class="session-card" routerLink="/perfil" aria-label="Ver mi perfil">
+      <span class="avatar">{{ initials() }}</span>
+      <div>
+        <strong>{{ auth.displayName() || 'Mi cuenta' }}</strong>
+        <small>{{ auth.roleLabel() }}</small>
+      </div>
+    </a>
+
+    <nav class="side-nav">
+      @for (item of nav(); track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+        >
+          <lucide-icon [name]="item.icon" [size]="19" />
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="logout" (click)="logout()">
+      <lucide-icon name="log-out" [size]="18" /> Cerrar sesión
+    </button>
+  </aside>
+
+  <header class="mobile-header">
+    <a class="brand" routerLink="/muro" aria-label="UTT Connect, ir al muro">
+      <span class="brand-mark">
+        <lucide-icon name="graduation-cap" [size]="22" />
+      </span>
+      <span><strong>UTT Connect</strong></span>
+    </a>
+    <div class="mobile-actions">
+      <span class="role-pill">{{ auth.roleLabel() }}</span>
+      <a class="icon-btn" routerLink="/perfil" aria-label="Mi perfil">
+        <lucide-icon name="user" [size]="20" />
+      </a>
+      <button type="button" class="icon-btn" aria-label="Cerrar sesión" (click)="logout()">
+        <lucide-icon name="log-out" [size]="20" />
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+
+  <nav class="bottom-nav">
+    @for (item of nav(); track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+      >
+        <lucide-icon [name]="item.icon" [size]="21" />
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</div>

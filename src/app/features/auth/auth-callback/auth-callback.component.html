@@ -1,0 +1,52 @@
+<div class="auth-page">
+  <a class="back-link" routerLink="/"> <lucide-icon name="arrow-left" [size]="18" /> Volver </a>
+  <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+    <app-brand />
+  </a>
+
+  @if (working()) {
+    <section class="auth-card auth-status">
+      <span class="auth-icon">
+        <lucide-icon name="loader-circle" class="spinner" [size]="30" />
+      </span>
+      <span class="eyebrow">Acceso seguro</span>
+      <h1>Validando tu acceso</h1>
+      <p>Estamos comprobando el enlace y preparando tu sesión.</p>
+    </section>
+  } @else {
+    <section class="auth-card auth-status">
+      <span class="auth-icon status-error">
+        <lucide-icon name="circle-alert" [size]="24" />
+      </span>
+      <span class="eyebrow error-eyebrow">Enlace no disponible</span>
+      <h1>No pudimos completar el acceso</h1>
+      <p>{{ error() }}</p>
+
+      @if (email()) {
+        <p class="hint">
+          Correo del enlace: <strong>{{ email() }}</strong>
+        </p>
+      }
+
+      <div class="auth-status-actions">
+        <a routerLink="/login" class="btn btn-primary wide"> Solicitar un enlace nuevo </a>
+        <a routerLink="/" class="btn btn-secondary wide">Volver al inicio</a>
+      </div>
+
+      <div class="dev-panel">
+        <p class="eyebrow">Modo desarrollador</p>
+        <p>Si ya tienes un ID token de Firebase, pégalo aquí para completar la sesión.</p>
+        <textarea
+          class="dev-textarea"
+          [ngModel]="manualToken()"
+          (ngModelChange)="manualToken.set($event)"
+          placeholder="eyJhbGciOiJSUzI1NiIs."
+          spellcheck="false"
+        ></textarea>
+        <button type="button" class="btn btn-secondary wide" (click)="submitManualToken()">
+          Validar token
+        </button>
+      </div>
+    </section>
+  }
+</div>

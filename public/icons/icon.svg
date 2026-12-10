@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="UTT Connect">
+  <rect width="512" height="512" rx="120" fill="#0e3b2e"/>
+  <circle cx="408" cy="104" r="92" fill="#2a9d74" opacity=".45"/>
+  <circle cx="108" cy="424" r="120" fill="#fcd34d" opacity=".14"/>
+  <path d="M150 152h108c64 0 112 40 112 100 0 44-26 78-68 92v54h-52v-46h-48v46h-52V152Zm52 48v104h50c34 0 56-20 56-52 0-33-22-52-56-52h-50Z" fill="#ffffff"/>
+  <circle cx="370" cy="356" r="28" fill="#fcd34d"/>
+</svg>

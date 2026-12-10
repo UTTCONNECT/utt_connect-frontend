@@ -1,0 +1,118 @@
+<app-page-heading
+  [eyebrow]="headings().eyebrow"
+  [title]="headings().title"
+  description="Información oficial, relevante y en un solo lugar."
+>
+  <app-notification-bell />
+  @if (canPublish()) {
+    <a class="btn btn-primary desktop-only" routerLink="/muro/nuevo">
+      <lucide-icon name="plus" [size]="18" /> Nuevo aviso
+    </a>
+  }
+</app-page-heading>
+
+<div class="feed-controls">
+  <label class="search">
+    <lucide-icon name="search" [size]="18" />
+    <input
+      type="search"
+      placeholder="Buscar avisos o departamentos"
+      [ngModel]="search()"
+      (ngModelChange)="onSearch($event)"
+      name="search"
+    />
+  </label>
+  <label class="select-wrap">
+    <lucide-icon name="calendar-days" [size]="18" />
+    <select
+      [ngModel]="dateFilter()"
+      (ngModelChange)="onDateChange($event)"
+      name="dateFilter"
+      aria-label="Filtrar por fecha"
+    >
+      <option value="recent">Más recientes</option>
+      <option value="month">Este mes</option>
+    </select>
+  </label>
+</div>
+
+<div class="chips">
+  <button type="button" [class.active]="!departmentId()" (click)="selectDepartment('')">
+    Todos
+  </button>
+  @for (department of departmentsList(); track department.id) {
+    <button
+      type="button"
+      [class.active]="departmentId() === department.id"
+      (click)="selectDepartment(department.id)"
+    >
+      {{ department.name }}
+    </button>
+  }
+</div>
+
+@if (actionError()) {
+  <p class="error banner" role="alert">
+    <lucide-icon name="circle-alert" [size]="16" /> {{ actionError() }}
+  </p>
+}
+
+@if (error()) {
+  <div class="info-alert">
+    <lucide-icon name="circle-alert" [size]="20" />
+    <div>
+      <h3>No pudimos cargar el muro</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Reintentar</button>
+    </div>
+  </div>
+} @else if (loading()) {
+  <div class="posts">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="post-card skeleton-card" aria-hidden="true">
+        <div class="skeleton-row">
+          <span class="skeleton skeleton-avatar"></span>
+          <span class="skeleton skeleton-line"></span>
+        </div>
+        <span class="skeleton skeleton-title"></span>
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line short"></span>
+      </div>
+    }
+  </div>
+} @else if (posts().length === 0) {
+  <div class="empty">
+    <lucide-icon name="search" [size]="34" />
+    <h3>No encontramos avisos</h3>
+    <p>Prueba con otra categoría o término de búsqueda.</p>
+    @if (search() || departmentId() || dateFilter() !== 'recent') {
+      <button type="button" class="btn btn-secondary" (click)="selectDepartment(''); onSearch('')">
+        Quitar filtros
+      </button>
+    }
+  </div>
+} @else {
+  <div class="posts">
+    @for (post of posts(); track post.id) {
+      <app-post-card
+        [post]="post"
+        [canManage]="canManage()"
+        [canContact]="canContact()"
+        [contacting]="contacting() === post.id"
+        (edit)="edit($event)"
+        (remove)="archive($event)"
+        (contact)="contact($event)"
+      />
+    }
+  </div>
+
+  <div class="mt-8">
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="goToPage($event)" />
+  </div>
+}
+
+@if (canPublish()) {
+  <a class="fab" routerLink="/muro/nuevo" aria-label="Nuevo aviso">
+    <lucide-icon name="plus" [size]="24" />
+  </a>
+}

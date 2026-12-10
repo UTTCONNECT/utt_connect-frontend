@@ -1,0 +1,173 @@
+<app-page-heading
+  eyebrow="Seguridad"
+  title="Auditoría y sesiones"
+  description="Monitorea accesos y aplica el límite de dos sesiones simultáneas."
+>
+  <app-notification-bell />
+</app-page-heading>
+
+<div class="metric-grid">
+  <article>
+    <span><lucide-icon name="file-text" [size]="22" /></span>
+    <b>{{ metrics().total }}</b>
+    <h3>Eventos registrados</h3>
+    <p>Registro histórico de actividad</p>
+  </article>
+  <article>
+    <span><lucide-icon name="circle-check" [size]="22" /></span>
+    <b>{{ metrics().succeeded }}</b>
+    <h3>Accesos correctos</h3>
+    <p>En esta página</p>
+  </article>
+  <article class="warning">
+    <span><lucide-icon name="circle-alert" [size]="22" /></span>
+    <b>{{ metrics().failed }}</b>
+    <h3>Intentos rechazados</h3>
+    <p>Requieren revisión</p>
+  </article>
+</div>
+
+<div class="feed-controls">
+  <label class="select-wrap">
+    <lucide-icon name="filter" [size]="18" />
+    <select
+      [ngModel]="eventTypeCode()"
+      (ngModelChange)="onTypeChange($event)"
+      name="eventType"
+      aria-label="Filtrar por tipo de evento"
+    >
+      <option value="">Todos los eventos</option>
+      @for (type of types(); track type.code) {
+        <option [value]="type.code">{{ type.code }}</option>
+      }
+    </select>
+  </label>
+  <label class="select-wrap">
+    <lucide-icon name="shield-check" [size]="18" />
+    <select
+      [ngModel]="successFilter()"
+      (ngModelChange)="onSuccessChange($event)"
+      name="successFilter"
+      aria-label="Filtrar por resultado"
+    >
+      <option value="all">Todos los resultados</option>
+      <option value="true">Correctos</option>
+      <option value="false">Rechazados</option>
+    </select>
+  </label>
+</div>
+
+@if (error()) {
+  <div class="info-alert">
+    <lucide-icon name="circle-alert" [size]="20" />
+    <div>
+      <h3>No pudimos cargar la auditoría</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Reintentar</button>
+    </div>
+  </div>
+} @else {
+  <section class="table-card">
+    <div class="table-title">
+      <div>
+        <h2>Registro de eventos</h2>
+        <p>Actividad reciente de autenticación y administración</p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="events().length === 0"
+        (click)="exportCsv()"
+      >
+        <lucide-icon name="download" [size]="17" /> Exportar CSV
+      </button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Evento</th>
+            <th>Fecha y hora</th>
+            <th>Actor</th>
+            <th>Recurso</th>
+            <th>Dirección IP</th>
+            <th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            @for (row of [1, 2, 3, 4]; track row) {
+              <tr aria-hidden="true">
+                @for (cell of [1, 2, 3, 4, 5, 6]; track cell) {
+                  <td><span class="skeleton skeleton-line"></span></td>
+                }
+              </tr>
+            }
+          } @else if (events().length === 0) {
+            <tr>
+              <td colspan="6">
+                <div class="table-empty">
+                  <lucide-icon name="inbox" [size]="28" />
+                  <p>No hay eventos para los filtros seleccionados.</p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (event of events(); track event.occurredAt + event.id) {
+              <tr>
+                <td>
+                  <b>{{ event.eventTypeCode }}</b>
+                </td>
+                <td>{{ event.occurredAt | date: 'd MMM y, HH:mm' }}</td>
+                <td>{{ shortId(event.actorUserId) }}</td>
+                <td>{{ event.resourceType || '—' }}</td>
+                <td>{{ event.sourceIp || '—' }}</td>
+                <td>
+                  <span class="status" [class.active]="event.succeeded">
+                    <i></i>{{ event.succeeded ? 'Correcto' : 'Rechazado' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="table-pagination">
+        <span>Página {{ page() }} de {{ totalPages() }} · {{ total() }} eventos</span>
+        <div>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="page() <= 1"
+            (click)="goToPage(page() - 1)"
+          >
+            Anterior
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="page() >= totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <aside class="info-alert">
+    <lucide-icon name="shield-check" [size]="22" />
+    <div>
+      <h3>Política de sesiones activa</h3>
+      <p>
+        Al iniciar una tercera sesión, la sesión más antigua se invalida automáticamente y el evento
+        queda registrado.
+      </p>
+    </div>
+  </aside>
+}

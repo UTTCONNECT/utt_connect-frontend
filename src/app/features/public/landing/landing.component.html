@@ -1,0 +1,109 @@
+<div class="public-page">
+  <header class="public-header">
+    <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+      <app-brand [compact]="true" />
+    </a>
+    @if (auth.isAuthenticated()) {
+      <a class="btn btn-secondary" routerLink="/muro">
+        <lucide-icon name="layout-dashboard" [size]="17" /> Ir al muro
+      </a>
+    } @else {
+      <a class="btn btn-secondary" routerLink="/login">
+        <lucide-icon name="log-in" [size]="17" /> Iniciar sesión
+      </a>
+    }
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">
+          <lucide-icon name="shield-check" [size]="15" /> Plataforma oficial UTT
+        </span>
+        <h1>Tu universidad, más cerca y mejor conectada.</h1>
+        <p>El punto de encuentro oficial entre la comunidad universitaria y tus departamentos.</p>
+        <div class="hero-actions">
+          @if (auth.isAuthenticated()) {
+            <a class="btn btn-primary" routerLink="/muro">Entrar al muro</a>
+          } @else {
+            <a class="btn btn-primary" routerLink="/login">Iniciar sesión</a>
+            <a class="btn btn-secondary" routerLink="/registro">Registrarse</a>
+          }
+        </div>
+        <small class="secure">
+          <lucide-icon name="lock-keyhole" [size]="16" /> Acceso exclusivo con correo
+          &#64;utt.edu.mx
+        </small>
+      </div>
+
+      <div class="phone-stage" aria-label="Vista previa de publicaciones">
+        <div class="phone">
+          <div class="phone-top">
+            <span class="brand">
+              <span class="brand-mark">
+                <lucide-icon name="graduation-cap" [size]="18" />
+              </span>
+            </span>
+            <lucide-icon name="bell" [size]="18" />
+          </div>
+          <p class="phone-kicker">Comunidad UTT</p>
+          <h3>Muro de avisos</h3>
+
+          <div class="phone-card">
+            <span>Becas</span>
+            <small>Hoy, 10:30</small>
+            <b>Convocatoria Becas de Manutención 2026</b>
+            <p>Coordinación de Becas</p>
+          </div>
+
+          <div class="phone-card">
+            <span>Servicio Social</span>
+            <small>Ayer, 16:20</small>
+            <b>Pláticas de inducción · Bloque B</b>
+            <p>Servicio Social</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section">
+      <div class="section-heading">
+        <span class="eyebrow">Centro de ayuda</span>
+        <h2>Preguntas frecuentes</h2>
+        <p>Todo lo que necesitas saber antes de comenzar.</p>
+      </div>
+
+      <div class="faq-list">
+        @for (faq of faqs; track faq.question; let index = $index) {
+          <div class="faq" [class.open]="openFaq() === index">
+            <button
+              type="button"
+              (click)="toggleFaq(index)"
+              [attr.aria-expanded]="openFaq() === index"
+            >
+              {{ faq.question }}
+              <lucide-icon name="chevron-down" [size]="20" />
+            </button>
+            @if (openFaq() === index) {
+              <p>{{ faq.answer }}</p>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="brand">
+      <span class="brand-mark">
+        <lucide-icon name="graduation-cap" [size]="20" />
+      </span>
+      <span><strong>UTT Connect</strong></span>
+    </span>
+    <nav>
+      <button type="button">Aviso de privacidad</button>
+      <button type="button">Términos de uso</button>
+    </nav>
+    <span>Dominio oficial: &#64;utt.edu.mx</span>
+  </footer>
+</div>

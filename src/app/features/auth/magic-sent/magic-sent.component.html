@@ -1,0 +1,46 @@
+<div class="auth-page">
+  <a class="back-link" routerLink="/login">
+    <lucide-icon name="arrow-left" [size]="18" /> Volver
+  </a>
+  <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+    <app-brand />
+  </a>
+
+  <section class="auth-card auth-status">
+    <span class="auth-icon status-success">
+      <lucide-icon name="mail" [size]="24" />
+    </span>
+    <span class="eyebrow">Enlace enviado</span>
+    <h1>Revisa tu bandeja de entrada</h1>
+    <p>
+      Enviamos un enlace mágico a
+      <strong>{{ flow()?.email || 'tu correo institucional' }}</strong
+      >. Ábrelo en este dispositivo para continuar.
+    </p>
+
+    <div class="expiry-note">
+      <lucide-icon name="clock-3" [size]="18" />
+      <span>El enlace caduca en 15 minutos y solo puede usarse una vez.</span>
+    </div>
+
+    @if (flow()?.devLink) {
+      <a class="btn btn-primary wide" [href]="flow()?.devLink">
+        <lucide-icon name="shield-check" [size]="18" /> Abrir enlace de desarrollo
+      </a>
+      <small class="hint"> El backend devuelve este enlace solo en desarrollo. </small>
+    }
+
+    @if (error()) {
+      <p class="error banner"><lucide-icon name="circle-alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <p class="auth-switch">
+      {{ resent() ? 'Enviamos un nuevo enlace. ' : '¿No lo recibiste? ' }}
+      <button type="button" class="text-link" [disabled]="loading()" (click)="resend()">
+        {{ loading() ? 'Reenviando…' : 'Reenviar enlace' }}
+      </button>
+    </p>
+
+    <a class="text-link status-link" routerLink="/acceso/error"> Mi enlace no funciona </a>
+  </section>
+</div>

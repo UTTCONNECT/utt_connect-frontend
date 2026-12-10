@@ -1,0 +1,193 @@
+<app-page-heading
+  eyebrow="Administrador del sistema"
+  title="Departamentos"
+  description="Crea y administra la estructura oficial de atención."
+>
+  @if (canManage()) {
+    <button type="button" class="btn btn-primary" (click)="openCreate()">
+      <lucide-icon name="plus" [size]="18" /> Agregar
+    </button>
+  }
+</app-page-heading>
+
+<label class="search standalone">
+  <lucide-icon name="search" [size]="18" />
+  <input
+    type="search"
+    placeholder="Buscar departamento"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</label>
+
+@if (error()) {
+  <p class="error banner" role="alert">
+    <lucide-icon name="circle-alert" [size]="16" /> {{ error() }}
+  </p>
+}
+
+@if (loading()) {
+  <div class="department-grid">
+    @for (item of [1, 2, 3, 4]; track item) {
+      <div class="department-card skeleton-card" aria-hidden="true">
+        <span class="skeleton skeleton-avatar"></span>
+        <div>
+          <span class="skeleton skeleton-title"></span>
+          <span class="skeleton skeleton-line"></span>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (filtered().length === 0) {
+  <div class="empty">
+    <lucide-icon name="building-2" [size]="34" />
+    <h3>No encontramos departamentos</h3>
+    <p>Prueba con otra búsqueda o crea el primero.</p>
+    @if (canManage()) {
+      <button type="button" class="btn btn-primary" (click)="openCreate()">
+        Crear departamento
+      </button>
+    }
+  </div>
+} @else {
+  <div class="department-grid">
+    @for (department of filtered(); track department.id) {
+      <article class="department-card">
+        @if (department.logoUrl) {
+          <img
+            class="large-icon logo"
+            [src]="department.logoUrl"
+            [alt]="department.name"
+            loading="lazy"
+          />
+        } @else {
+          <span class="large-icon">{{ initials(department) }}</span>
+        }
+
+        <div>
+          <h2>
+            <a [routerLink]="['/departamentos', department.id]">{{ department.name }}</a>
+          </h2>
+          <p>{{ department.description || 'Sin descripción por el momento.' }}</p>
+          <small>
+            {{ department.contactEmail || 'Sin correo de contacto' }}
+            @if (!department.isActive) {
+              · Inactivo
+            }
+          </small>
+        </div>
+
+        <div>
+          @if (canManage()) {
+            <button
+              type="button"
+              class="icon-btn"
+              aria-label="Editar departamento"
+              (click)="openEdit(department)"
+            >
+              <lucide-icon name="edit-3" [size]="17" />
+            </button>
+            <button
+              type="button"
+              class="icon-btn danger"
+              aria-label="Archivar departamento"
+              [disabled]="removingId() === department.id"
+              (click)="remove(department)"
+            >
+              <lucide-icon name="trash-2" [size]="17" />
+            </button>
+          } @else {
+            <a
+              class="icon-btn"
+              [routerLink]="['/departamentos', department.id]"
+              aria-label="Ver departamento"
+            >
+              <lucide-icon name="eye" [size]="17" />
+            </a>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@if (modalOpen()) {
+  <div class="modal-backdrop" role="presentation" (mousedown)="closeModal()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="editing() ? 'Editar departamento' : 'Nuevo departamento'"
+      (mousedown)="$event.stopPropagation()"
+    >
+      <div class="modal-head">
+        <h2>{{ editing() ? 'Editar departamento' : 'Nuevo departamento' }}</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closeModal()">
+          <lucide-icon name="x" [size]="20" />
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError()) {
+          <p class="error banner" role="alert">
+            <lucide-icon name="circle-alert" [size]="15" /> {{ formError() }}
+          </p>
+        }
+
+        <label class="field">
+          <span>Nombre del departamento</span>
+          <input
+            type="text"
+            formControlName="name"
+            maxlength="120"
+            placeholder="Ej. Control Escolar"
+          />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="error">
+              <lucide-icon name="circle-alert" [size]="14" /> El nombre es obligatorio.
+            </small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Descripción</span>
+          <textarea
+            rows="3"
+            formControlName="description"
+            maxlength="500"
+            placeholder="Funciones y servicios del departamento"
+          ></textarea>
+        </label>
+
+        <label class="field">
+          <span>URL del logo (opcional)</span>
+          <input type="url" formControlName="logoUrl" placeholder="https://ejemplo.com/logo.png" />
+          @if (form.controls.logoUrl.touched && form.controls.logoUrl.hasError('pattern')) {
+            <small class="error">
+              <lucide-icon name="circle-alert" [size]="14" /> Usa una URL http(s).
+            </small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Correo de contacto</span>
+          <input type="email" formControlName="contactEmail" placeholder="contacto@utt.edu.mx" />
+          @if (form.controls.contactEmail.touched && form.controls.contactEmail.hasError('email')) {
+            <small class="error">
+              <lucide-icon name="circle-alert" [size]="14" /> Escribe un correo válido.
+            </small>
+          }
+        </label>
+
+        <label class="check">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Departamento activo (visible en el directorio)</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary wide" [disabled]="submitting()">
+          {{ submitting() ? 'Guardando…' : editing() ? 'Guardar cambios' : 'Crear departamento' }}
+        </button>
+      </form>
+    </div>
+  </div>
+}

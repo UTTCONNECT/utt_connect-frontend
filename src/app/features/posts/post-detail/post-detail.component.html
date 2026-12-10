@@ -1,0 +1,81 @@
+<a routerLink="/muro" class="back-link">
+  <lucide-icon name="arrow-left" [size]="18" /> Volver al muro
+</a>
+
+@if (loading()) {
+  <div class="empty">
+    <lucide-icon name="loader-circle" class="spinner" [size]="28" />
+    <p>Cargando aviso…</p>
+  </div>
+} @else if (error()) {
+  <div class="content-card center-card mt-6">
+    <h2>Aviso no disponible</h2>
+    <p>{{ error() }}</p>
+    <a routerLink="/muro" class="btn btn-primary">Regresar al muro</a>
+  </div>
+} @else if (post(); as item) {
+  <article class="content-card post-detail mt-6">
+    <div class="post-meta">
+      <span class="department-icon">
+        <lucide-icon name="building-2" [size]="19" />
+      </span>
+      <div>
+        <strong>{{ item.departmentName || 'Departamento' }}</strong>
+        <small> {{ item.authorName || 'Comunidad UTT' }} · {{ item.publishedAt | timeAgo }} </small>
+      </div>
+      <span class="badge">Oficial</span>
+    </div>
+
+    <h1>{{ item.title }}</h1>
+    <p class="post-detail-date">
+      {{ item.publishedAt | date: 'd MMM y, HH:mm' }} · Última edición
+      {{ item.updatedAt | date: 'd MMM y, HH:mm' }}
+    </p>
+
+    <div class="post-detail-body">{{ item.body }}</div>
+
+    @if (item.attachments.length > 0) {
+      <div class="post-detail-attachments">
+        <span class="eyebrow">Adjuntos</span>
+        <app-attachment-list [attachments]="item.attachments" />
+      </div>
+    }
+
+    @if (actionError()) {
+      <p class="error banner" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" /> {{ actionError() }}
+      </p>
+    }
+
+    <div class="post-actions">
+      <a [routerLink]="['/departamentos', item.departmentId]" class="btn btn-ghost">
+        Ver departamento
+      </a>
+      @if (canContact()) {
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="contacting()"
+          (click)="contact()"
+        >
+          <lucide-icon name="message-circle" [size]="17" />
+          {{ contacting() ? 'Abriendo…' : 'Contactar' }}
+        </button>
+      }
+      @if (canModify()) {
+        <a [routerLink]="['/muro', item.id, 'editar']" class="btn btn-secondary">
+          <lucide-icon name="edit-3" [size]="17" /> Editar
+        </a>
+        <button
+          type="button"
+          class="btn btn-ghost danger-text"
+          [disabled]="archiving()"
+          (click)="archive()"
+        >
+          <lucide-icon name="trash-2" [size]="17" />
+          {{ archiving() ? 'Archivando…' : 'Archivar' }}
+        </button>
+      }
+    </div>
+  </article>
+}

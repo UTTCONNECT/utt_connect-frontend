@@ -1,0 +1,64 @@
+<app-page-heading
+  eyebrow="Centro de actividad"
+  title="Notificaciones"
+  description="Novedades sobre avisos, mensajes y actividad de tu cuenta."
+>
+  <button
+    type="button"
+    class="btn btn-secondary"
+    [disabled]="marking() || unread() === 0"
+    (click)="markAll()"
+  >
+    <lucide-icon name="check" [size]="17" />
+    {{ marking() ? 'Marcando…' : 'Marcar todas como leídas' }}
+  </button>
+</app-page-heading>
+
+@if (error()) {
+  <div class="info-alert">
+    <lucide-icon name="circle-alert" [size]="20" />
+    <div>
+      <h3>No pudimos cargar las notificaciones</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-secondary" (click)="retry()">Reintentar</button>
+    </div>
+  </div>
+} @else if (loading()) {
+  <div class="content-card">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="notification-row" aria-hidden="true">
+        <span class="skeleton skeleton-line"></span>
+        <span class="skeleton skeleton-line short"></span>
+      </div>
+    }
+  </div>
+} @else if (items().length === 0) {
+  <div class="empty">
+    <lucide-icon name="bell" [size]="34" />
+    <h3>Sin notificaciones por ahora</h3>
+    <p>Te avisaremos aquí cuando haya novedades para ti.</p>
+  </div>
+} @else {
+  <div class="content-card notifications-list">
+    @for (item of items(); track item.id) {
+      <button
+        type="button"
+        class="notification-row"
+        [class.unread]="!item.readAt"
+        (click)="open(item)"
+      >
+        <span class="notification-icon">
+          <lucide-icon
+            [name]="item.data['conversationId'] ? 'message-circle' : 'bell'"
+            [size]="19"
+          />
+        </span>
+        <span class="notification-copy">
+          <b>{{ item.title }}</b>
+          <small>{{ item.body }}</small>
+        </span>
+        <small class="notification-time">{{ item.createdAt | timeAgo }}</small>
+      </button>
+    }
+  </div>
+}

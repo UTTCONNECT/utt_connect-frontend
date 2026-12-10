@@ -1,0 +1,32 @@
+<div class="auth-page">
+  <a class="back-link" routerLink="/login">
+    <lucide-icon name="arrow-left" [size]="18" /> Volver
+  </a>
+  <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+    <app-brand />
+  </a>
+
+  <section class="auth-card auth-status">
+    <span class="auth-icon status-error">
+      <lucide-icon name="circle-alert" [size]="24" />
+    </span>
+    <span class="eyebrow error-eyebrow">Enlace no disponible</span>
+    <h1>Este enlace expiró</h1>
+    <p>
+      Por seguridad, los enlaces son de un solo uso y caducan después de 15 minutos. Solicita uno
+      nuevo para
+      <strong>{{ flow()?.email || 'tu correo institucional' }}</strong
+      >.
+    </p>
+
+    @if (error()) {
+      <p class="error banner"><lucide-icon name="circle-alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <button class="btn btn-primary wide" type="button" [disabled]="loading()" (click)="resend()">
+      <lucide-icon name="send" [size]="18" />
+      {{ loading() ? 'Enviando…' : 'Reenviar enlace mágico' }}
+    </button>
+    <a class="btn btn-secondary wide" routerLink="/login"> Usar otro correo </a>
+  </section>
+</div>

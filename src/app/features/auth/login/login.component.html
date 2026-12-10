@@ -1,0 +1,72 @@
+<div class="auth-page">
+  <a class="back-link" routerLink="/"> <lucide-icon name="arrow-left" [size]="18" /> Volver </a>
+  <a routerLink="/" class="brand" aria-label="UTT Connect, inicio">
+    <app-brand />
+  </a>
+
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
+    <span class="auth-icon"><lucide-icon name="mail" [size]="24" /></span>
+    <span class="eyebrow">Acceso seguro</span>
+    <h1>Inicia sesión sin contraseña</h1>
+    <p>
+      Recibe un enlace de acceso único en tu correo institucional. Estará disponible durante 15
+      minutos.
+    </p>
+
+    <label class="field">
+      <span>Correo institucional</span>
+      <input
+        type="email"
+        formControlName="email"
+        placeholder="nombre@utt.edu.mx"
+        autocomplete="email"
+        [disabled]="loading()"
+      />
+      <small class="hint">Solo cuentas &#64;utt.edu.mx</small>
+      @if (submitted() && form.controls.email.hasError('required')) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> Escribe tu correo institucional.
+        </small>
+      }
+      @if (
+        submitted() &&
+        (form.controls.email.hasError('email') ||
+          form.controls.email.hasError('institutionalEmail'))
+      ) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> Usa un correo institucional válido.
+        </small>
+      }
+    </label>
+
+    @if (error()) {
+      <p class="error banner"><lucide-icon name="circle-alert" [size]="15" /> {{ error() }}</p>
+    }
+
+    <button
+      class="btn btn-primary wide"
+      type="submit"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
+    >
+      @if (loading()) {
+        <lucide-icon name="loader-circle" class="spinner" [size]="18" /> Enviando enlace…
+      } @else {
+        <lucide-icon name="send" [size]="18" /> Enviar enlace mágico
+      }
+    </button>
+
+    <div class="security-note">
+      <lucide-icon name="shield-check" [size]="18" />
+      <span>Acceso protegido por Firebase Authentication</span>
+    </div>
+
+    <p class="auth-switch">
+      ¿Aún no tienes cuenta?
+      <a class="text-link" routerLink="/registro">Regístrate</a>
+    </p>
+    <p class="auth-switch">
+      <a class="text-link" routerLink="/recuperar">Recuperar mi acceso</a>
+    </p>
+  </form>
+</div>

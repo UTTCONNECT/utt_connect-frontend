@@ -1,0 +1,172 @@
+<app-page-heading
+  [eyebrow]="isEdit ? 'Editar publicación' : 'Gestión de contenido'"
+  [title]="isEdit ? 'Actualiza el aviso' : 'Crear nuevo aviso'"
+  [description]="
+    isEdit
+      ? 'Modifica la información y guarda los cambios para la comunidad.'
+      : 'La publicación enviará una notificación a la comunidad.'
+  "
+>
+  <a class="btn btn-secondary" [routerLink]="isEdit ? ['/muro', announcementId] : ['/muro']">
+    <lucide-icon name="arrow-left" [size]="17" /> Volver
+  </a>
+</app-page-heading>
+
+@if (loading()) {
+  <div class="empty">
+    <lucide-icon name="loader-circle" class="spinner" [size]="28" />
+    <p>Cargando aviso…</p>
+  </div>
+} @else if (isEdit && error() && !post()) {
+  <div class="content-card center-card">
+    <h2>Aviso no disponible</h2>
+    <p>{{ error() }}</p>
+    <a routerLink="/muro" class="btn btn-primary">Volver al muro</a>
+  </div>
+} @else if (isEdit && !canEdit()) {
+  <div class="content-card center-card">
+    <h2>No puedes editar este aviso</h2>
+    <p>Solo el autor o un moderador puede modificarlo.</p>
+    <a [routerLink]="['/muro', announcementId]" class="btn btn-primary">Volver al aviso</a>
+  </div>
+} @else {
+  <form class="content-card compose" [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {
+      <p class="error banner" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" /> {{ error() }}
+      </p>
+    }
+
+    <label class="field">
+      <span>Departamento responsable</span>
+      <select formControlName="departmentId">
+        <option value="">Selecciona un departamento</option>
+        @for (department of departmentsList(); track department.id) {
+          <option [value]="department.id">
+            {{ department.name }}{{ department.isActive ? '' : ' (inactivo)' }}
+          </option>
+        }
+      </select>
+      @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> Selecciona el departamento responsable.
+        </small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Título del aviso</span>
+      <input
+        type="text"
+        formControlName="title"
+        maxlength="200"
+        placeholder="Escribe un título claro"
+      />
+      <small class="hint">Máximo 200 caracteres</small>
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> El título es obligatorio (máx. 200).
+        </small>
+      }
+    </label>
+
+    <div class="field">
+      <span>Cuerpo de la publicación</span>
+      <div class="editor">
+        <div class="toolbar">
+          <lucide-icon name="file-text" [size]="17" />
+          <small class="hint">Texto plano</small>
+          <span class="toolbar-count">{{ form.controls.body.value.length }}/20000</span>
+        </div>
+        <textarea
+          rows="7"
+          formControlName="body"
+          maxlength="20000"
+          placeholder="Comparte los detalles del aviso…"
+        ></textarea>
+      </div>
+      @if (form.controls.body.touched && form.controls.body.invalid) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> El contenido es obligatorio.
+        </small>
+      }
+    </div>
+
+    <div class="field">
+      <span>Archivos adjuntos</span>
+      <small class="hint">
+        El backend guarda adjuntos por URL pública. Añade enlaces a documentos, imágenes o Drive.
+        Máximo 10 MB por archivo.
+      </small>
+
+      <div class="attachment-toolbar">
+        <button type="button" class="btn btn-secondary" (click)="addAttachment()">
+          <lucide-icon name="paperclip" [size]="17" /> Añadir enlace
+        </button>
+      </div>
+    </div>
+
+    <div formArrayName="attachments">
+      @for (attachment of attachments.controls; track attachment; let index = $index) {
+        <div class="attachment-editor" [formGroupName]="index">
+          <div class="attachment-editor-head">
+            <strong>Adjunto {{ index + 1 }}</strong>
+            <button type="button" class="text-link" (click)="removeAttachment(index)">
+              Quitar
+            </button>
+          </div>
+
+          <label class="field">
+            <span>URL pública</span>
+            <input
+              type="url"
+              formControlName="url"
+              placeholder="https://ejemplo.com/documento.pdf"
+            />
+            @if (attachment.controls.url.touched && attachment.controls.url.hasError('pattern')) {
+              <small class="error">
+                <lucide-icon name="circle-alert" [size]="14" /> Usa una URL http(s).
+              </small>
+            }
+          </label>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Nombre visible</span>
+              <input type="text" formControlName="name" maxlength="255" placeholder="Opcional" />
+            </label>
+            <label class="field">
+              <span>Tamaño (MB)</span>
+              <input
+                type="number"
+                min="0.01"
+                [max]="maxAttachmentMb"
+                step="0.1"
+                formControlName="sizeMb"
+                placeholder="Opcional"
+              />
+              @if (
+                attachment.controls.sizeMb.touched && attachment.controls.sizeMb.hasError('max')
+              ) {
+                <small class="error">
+                  <lucide-icon name="circle-alert" [size]="14" /> El límite es de 10 MB.
+                </small>
+              }
+            </label>
+          </div>
+        </div>
+      } @empty {
+        <div class="attachment-empty">Sin adjuntos por ahora.</div>
+      }
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn-secondary" [routerLink]="isEdit ? ['/muro', announcementId] : ['/muro']">
+        Cancelar
+      </a>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Publicar aviso' }}
+      </button>
+    </div>
+  </form>
+}

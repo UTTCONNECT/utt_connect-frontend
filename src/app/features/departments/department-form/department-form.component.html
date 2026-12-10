@@ -1,0 +1,104 @@
+<app-page-heading
+  [eyebrow]="isEdit ? 'Editar departamento' : 'Nuevo departamento'"
+  [title]="isEdit ? 'Actualiza la información' : 'Registra un departamento'"
+  description="La información aparecerá en el directorio público y en el detalle del departamento."
+>
+  <a
+    class="btn btn-secondary"
+    [routerLink]="isEdit ? ['/departamentos', departmentId] : ['/departamentos']"
+  >
+    <lucide-icon name="arrow-left" [size]="17" /> Volver
+  </a>
+</app-page-heading>
+
+@if (loading()) {
+  <div class="empty">
+    <lucide-icon name="loader-circle" class="spinner" [size]="28" />
+    <p>Cargando departamento…</p>
+  </div>
+} @else {
+  <form class="content-card compose" [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {
+      <p class="error banner" role="alert">
+        <lucide-icon name="circle-alert" [size]="15" /> {{ error() }}
+      </p>
+    }
+
+    <label class="field">
+      <span>Nombre del departamento</span>
+      <input
+        type="text"
+        formControlName="name"
+        maxlength="120"
+        placeholder="Ej. Dirección de Vinculación"
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="error">
+          <lucide-icon name="circle-alert" [size]="14" /> El nombre es obligatorio.
+        </small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Descripción</span>
+      <textarea
+        rows="4"
+        formControlName="description"
+        maxlength="500"
+        placeholder="Describe brevemente las funciones y servicios del departamento…"
+      ></textarea>
+      <small class="hint">{{ form.controls.description.value.length }}/500</small>
+    </label>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>URL del logo</span>
+        <input
+          type="url"
+          formControlName="logoUrl"
+          maxlength="2048"
+          placeholder="https://ejemplo.com/logo.png"
+        />
+        @if (form.controls.logoUrl.touched && form.controls.logoUrl.hasError('pattern')) {
+          <small class="error">
+            <lucide-icon name="circle-alert" [size]="14" /> Usa una URL http(s).
+          </small>
+        }
+        <small class="hint">Opcional. Si no se indica, se mostrarán las iniciales.</small>
+      </label>
+
+      <label class="field">
+        <span>Correo de contacto</span>
+        <input
+          type="email"
+          formControlName="contactEmail"
+          maxlength="320"
+          placeholder="contacto@utt.edu.mx"
+        />
+        @if (form.controls.contactEmail.touched && form.controls.contactEmail.hasError('email')) {
+          <small class="error">
+            <lucide-icon name="circle-alert" [size]="14" /> Escribe un correo válido.
+          </small>
+        }
+      </label>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" formControlName="isActive" />
+      <span>Departamento activo (visible en el directorio público)</span>
+    </label>
+
+    <div class="form-actions">
+      <a
+        class="btn btn-secondary"
+        [routerLink]="isEdit ? ['/departamentos', departmentId] : ['/departamentos']"
+      >
+        Cancelar
+      </a>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        <lucide-icon name="save" [size]="17" />
+        {{ submitting() ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear departamento' }}
+      </button>
+    </div>
+  </form>
+}
